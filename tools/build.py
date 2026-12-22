@@ -6,7 +6,7 @@
 user.css starts with the two fonts as data URLs (the LED font from src/fonts, and the Mac's own SF Mono), then every
 src/css file in name order. theme.js is one function holding the LED glyphs, src/js/places.js, src/js/sky.js, src/js/scene.js and src/js/runtime.js.
 theme/ is git-ignored: it holds a copy of Apple's SF Mono, which must never be committed. When Spicetify's copy
-of the theme (~/.config/spicetify/Themes/Nateay) exists, the build refreshes it too.
+of the theme (~/.config/spicetify/Themes/Afterhours) exists, the build refreshes it too.
 """
 import base64
 import glob
@@ -58,7 +58,7 @@ def build(project, out="theme"):
             f.write(text)
 
 
-SPICETIFY_THEME = os.path.expanduser("~/.config/spicetify/Themes/Nateay")
+SPICETIFY_THEME = os.path.expanduser("~/.config/spicetify/Themes/Afterhours")
 
 if __name__ == "__main__":
     build(ROOT)

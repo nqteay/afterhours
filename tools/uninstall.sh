@@ -1,5 +1,5 @@
 #!/bin/bash
-# Takes the Nateay theme and the Spicetify that tools/install.sh installed off this Mac, and puts Spotify back to normal.
+# Takes the Afterhours theme and the Spicetify that tools/install.sh installed off this Mac, and puts Spotify back to normal.
 # Keeps this project folder.
 #
 #   tools/uninstall.sh            lists what it will do, asks, then does it
@@ -26,7 +26,7 @@ MARKER="$HOME/.config/spicetify/nateay/installed-by-nateay"
 
 if [ ! -f "$MARKER" ]; then
   echo "tools/install.sh didn't install Spicetify on this Mac, so this script won't remove it." >&2
-  echo "To take only the theme off: spicetify config current_theme '' && spicetify apply, then delete the Nateay folder in Spicetify's Themes folder." >&2
+  echo "To take only the theme off: spicetify config current_theme '' && spicetify apply, then delete the Afterhours folder in Spicetify's Themes folder." >&2
   exit 1
 fi
 

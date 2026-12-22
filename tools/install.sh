@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs Spicetify 2.46.7 for the Nateay theme, tidily, points it at this project's theme/ folder, and adds the
+# Installs Spicetify 2.46.7 for the Afterhours theme, tidily, points it at this project's theme/ folder, and adds the
 # Spicetify Marketplace app.
 #
 #   tools/install.sh
@@ -62,8 +62,8 @@ else
   echo "Installed Spicetify $("$DEST/spicetify" --version) in $DEST (checksum and attestation verified)"
 fi
 
-# Settings: the Nateay theme with its night colours, styles and script; no update checks (like Tab: no updates).
-"$DEST/spicetify" config current_theme Nateay color_scheme night inject_css 1 replace_colors 1 \
+# Settings: the Afterhours theme with its night colours, styles and script; no update checks (like Tab: no updates).
+"$DEST/spicetify" config current_theme Afterhours color_scheme night inject_css 1 replace_colors 1 \
   overwrite_assets 0 inject_theme_js 1 check_spicetify_update 0 experimental_features 0 home_config 0 \
   sidebar_config 0 > /dev/null
 
@@ -71,15 +71,15 @@ fi
 # Not a link: macOS doesn't let background jobs (the update helper) read ~/Downloads, where this project lives.
 themes="$(dirname "$("$DEST/spicetify" -c)")/Themes"
 mkdir -p "$themes"
-[ -L "$themes/Nateay" ] && rm "$themes/Nateay"
-mkdir -p "$themes/Nateay"
+[ -L "$themes/Afterhours" ] && rm "$themes/Afterhours"
+mkdir -p "$themes/Afterhours"
 [ -f "$PROJECT/theme/user.css" ] || python3 "$PROJECT/tools/build.py" > /dev/null
-cp "$PROJECT/theme/color.ini" "$PROJECT/theme/user.css" "$PROJECT/theme/theme.js" "$themes/Nateay/"
-echo "Copied the theme into $themes/Nateay"
+cp "$PROJECT/theme/color.ini" "$PROJECT/theme/user.css" "$PROJECT/theme/theme.js" "$themes/Afterhours/"
+echo "Copied the theme into $themes/Afterhours"
 
 # The Spicetify Marketplace: the official app from github.com/spicetify/marketplace,
 # checked against its SHA-256 and unpacked into Spicetify's CustomApps folder. Only the app is added; the theme stays
-# Nateay. (The Marketplace's own install script isn't used: it would also set up a theme of its own.)
+# Afterhours. (The Marketplace's own install script isn't used: it would also set up a theme of its own.)
 apps="$(dirname "$("$DEST/spicetify" -c)")/CustomApps"
 if [ -f "$apps/marketplace/index.js" ]; then
   echo "The Marketplace is already in $apps/marketplace"

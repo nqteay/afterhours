@@ -1,5 +1,5 @@
 #!/bin/bash
-# Puts the Nateay theme back after Spotify updates itself, without ever interrupting music.
+# Puts the Afterhours theme back after Spotify updates itself, without ever interrupting music.
 # Run by the LaunchAgent com.nateay.spotify-theme: when Spotify's app folder changes, and every 10 minutes.
 # tools/install.sh copies it to ~/.config/spicetify/nateay/, because macOS doesn't let background jobs read ~/Downloads.
 #
@@ -42,5 +42,5 @@ if yes | "$SPICETIFY" -n backup apply >> "$LOG" 2>&1; then
 fi
 printf '%s\n' "$version" > "$STATE"
 log "re-applying failed for Spotify $version (see above); won't retry until Spotify changes version"
-"$NOTIFY" -e 'display notification "Spotify updated: the Nateay theme is off until it'"'"'s re-applied. Run spicetify backup apply." with title "Nateay"' > /dev/null 2>&1 || true
+"$NOTIFY" -e 'display notification "Spotify updated: the Afterhours theme is off until it'"'"'s re-applied. Run spicetify backup apply." with title "Afterhours"' > /dev/null 2>&1 || true
 exit 0

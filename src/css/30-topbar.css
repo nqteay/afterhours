@@ -1,0 +1,79 @@
+/* Top bar: back and forward, a Home tile and a "$ search" pill in Tab's glass, the profile picture in grey.
+   Hidden: the What's New bell, friend activity, and any Premium or install buttons. */
+.Root__globalNav button[aria-label="What's New"],
+.Root__globalNav button[aria-label="Listening activity"],
+.Root__globalNav button[aria-label*="Premium"],
+.Root__globalNav a[href*="premium"],
+.Root__globalNav button[aria-label*="Install"],
+.Root__globalNav a[href*="/download"] {
+  display: none !important;
+}
+
+/* As tall as the search pill and level with it, the house in the middle. */
+.Root__globalNav button[aria-label="Home"] {
+  flex: none;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background-color: rgba(0, 0, 0, var(--nateay-glass)) !important;
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  border: 0.5px solid rgba(255, 255, 255, .09) !important;
+  color: #f4f4f4 !important;
+}
+.Root__globalNav button[aria-label="Home"] > span {
+  display: flex !important;
+}
+.Root__globalNav button[aria-label="Home"] svg {
+  display: block;
+}
+
+.Root__globalNav form input {
+  background-color: rgba(0, 0, 0, var(--nateay-glass)) !important;
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  border: 0.5px solid rgba(255, 255, 255, .09) !important;
+  box-shadow: none !important;
+  border-radius: 24px !important;
+  color: #f4f4f4 !important;
+  font-family: "Nateay Mono", Menlo, monospace !important;
+}
+.Root__globalNav form input::placeholder {
+  color: #9a9a9a !important;
+}
+.Root__globalNav form input:hover,
+.Root__globalNav form input:focus {
+  border-color: rgba(255, 255, 255, .22) !important;
+}
+/* The search icon becomes Tab's "$". */
+.Root__globalNav form button[aria-label="Search"] svg {
+  display: none !important;
+}
+.Root__globalNav form button[aria-label="Search"]::before {
+  content: "$";
+  font: 600 16px "Nateay Mono", Menlo, monospace;
+  color: #f4f4f4;
+}
+.Root__globalNav form button[aria-label="Browse"] {
+  color: #4d4d4d !important;
+}
+
+.Root__globalNav button[aria-label="Go back"],
+.Root__globalNav button[aria-label="Go forward"] {
+  color: #9a9a9a !important;
+}
+
+/* Profile: a small grey circle with a hairline, like the rest of the chrome. */
+[data-testid="user-widget-link"] img,
+[data-testid="user-widget-link"] figure {
+  filter: grayscale(1);
+  border-radius: 50% !important;
+}
+[data-testid="user-widget-link"] {
+  border: 0.5px solid #2a2a2a !important;
+  border-radius: 50% !important;
+}

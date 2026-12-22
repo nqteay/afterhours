@@ -1,0 +1,8 @@
+/* Dials: change a number here, then rebuild (python3 tools/build.py) and re-apply (spicetify apply). */
+:root {
+  --nateay-glass: .45;       /* how dark the glass panels are: 0 = clear, 1 = solid black */
+  --nateay-glow: .6;         /* how strongly the playing song's cover glows around it: 0 = no glow, 1 = full */
+  --nateay-stars: 1;         /* 1 = still pixel stars behind everything, 0 = none */
+  --nateay-motion: 1;        /* 1 = the sky moves gently (stars, clouds, water), 0 = it stands still */
+  --nateay-grey-covers: 0;   /* 1 = grey covers that turn to colour on hover */
+}

@@ -1,0 +1,243 @@
+/* Page headers (playlists, albums, shows, Liked Songs): the page's picture shown whole on the left (all of
+   it, not a crop), the title in LED on a glass card beside it, and behind both a soft, dark blur of the same picture
+   (theme.js gives each header its picture as --nateay-header-cover). Spotify's colour wash is gone. */
+.main-entityHeader-backgroundColor,
+.main-entityHeader-overlay,
+.main-actionBarBackground-background {
+  display: none !important;
+}
+[data-testid="entity-header"].main-entityHeader-container {
+  position: relative !important;
+  isolation: isolate;
+  container-type: inline-size;
+  height: auto !important;
+  min-height: 300px !important;
+  max-height: none !important;
+  width: auto !important;
+  margin: 8px 8px 0;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 0.5px solid rgba(255, 255, 255, .09);
+  background: #000;
+}
+[data-testid="entity-header"].main-entityHeader-container::before {
+  content: "";
+  position: absolute;
+  inset: -80px;
+  z-index: -1;
+  background: var(--nateay-header-cover, none) center / cover no-repeat;
+  filter: blur(60px) brightness(.5) saturate(1.2) grayscale(var(--nateay-grey-covers));
+  pointer-events: none;
+}
+/* Artist pages: the photo is a separate layer behind the header, so the header stays clear there. */
+[data-testid="entity-header"].main-entityHeader-container:not(:has(.main-entityHeader-imageContainer)) {
+  background: transparent;
+}
+[data-testid="background-image"] {
+  filter: brightness(.62) grayscale(var(--nateay-grey-covers));
+}
+/* Spotify's colour wash behind the action row: an empty layer carrying the page's colours inline. */
+section[data-testid$="-page"] div:empty[style*="--background-base"] {
+  background: none !important;
+}
+[data-testid="entity-header"] .main-entityHeader-contentWrapper {
+  position: static !important;
+  display: flex !important;
+  align-items: flex-end;
+  gap: 24px;
+  min-height: 300px;
+  box-sizing: border-box;
+  padding: 24px !important;
+}
+/* The picture: square and whole, a size that suits the window. */
+[data-testid="entity-header"] .main-entityHeader-imageContainer {
+  position: relative !important;
+  inset: auto !important;
+  flex: none;
+  width: clamp(140px, 13vw, 232px) !important;
+  height: clamp(140px, 13vw, 232px) !important;
+  margin: 0 !important;
+  z-index: 1;
+  box-shadow: none !important;
+}
+[data-testid="entity-header"] .main-entityHeader-imageContainer > *,
+[data-testid="entity-header"] .main-entityHeader-imageContainer .main-entityHeader-image,
+[data-testid="entity-header"] .main-entityHeader-imageContainer img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+[data-testid="entity-header"] .main-entityHeader-imageContainer img {
+  object-fit: cover;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .55) !important;
+  filter: grayscale(var(--nateay-grey-covers));
+}
+/* A narrow header (small window, or both side panels open): the picture on top, the title card full width under it. */
+@container (max-width: 560px) {
+  [data-testid="entity-header"] .main-entityHeader-contentWrapper {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  [data-testid="entity-header"] .main-entityHeader-imageContainer {
+    align-self: flex-start !important;
+    width: 140px !important;
+    height: 140px !important;
+  }
+}
+[data-testid="entity-header"] .main-entityHeader-headerText {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  padding: 18px 20px 16px !important;
+  background: rgba(0, 0, 0, .42);
+  -webkit-backdrop-filter: blur(30px) saturate(1.15);
+  backdrop-filter: blur(30px) saturate(1.15);
+  border: 0.5px solid rgba(255, 255, 255, .09);
+  border-radius: 12px;
+}
+.main-entityHeader-pretitle {
+  font-size: 11px !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #c4c4c4 !important;
+}
+.main-entityHeader-title h1,
+.main-entityHeader-title:not(:has(h1)) {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  font-size: 40px !important;
+  font-size: round(down, clamp(30px, 4vw, 60px), 10px) !important;
+  font-weight: 400 !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase;
+  color: #f4f4f4 !important;
+  overflow-wrap: anywhere;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 10px 0 12px !important;
+}
+/* Artist pages put the name in a span with its own font class: it takes the LED title's look from its parent. */
+.main-entityHeader-title:not(:has(h1)) > span {
+  font: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+}
+/* The Verified badge, on artist pages and in the Now Playing panel: white, not Spotify's pale green. */
+[class*="verified-badge"] {
+  fill: #f4f4f4 !important;
+}
+.main-entityHeader-metaData,
+.main-entityHeader-metaData * {
+  font-size: 12px !important;
+  color: #9a9a9a !important;
+}
+.main-entityHeader-metaData a {
+  color: #f4f4f4 !important;
+  font-weight: 600;
+}
+
+/* Liked Songs and pages with no picture: the sky fills the header instead. */
+.nateay-header-sky {
+  position: absolute !important;
+  inset: 0;
+  height: auto !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  z-index: 0;
+}
+.nateay-header-sky .nateay-sky-greeting {
+  display: none;
+}
+[data-testid="entity-header"]:has(> .nateay-header-sky) .main-entityHeader-imageContainer {
+  display: none !important;
+}
+
+/* The sticky bar that appears when a page scrolls: dark glass, the title in LED. */
+.main-topBar-background {
+  background-color: rgba(0, 0, 0, .5) !important;
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+}
+.main-topBar-overlay {
+  background-color: transparent !important;
+}
+.main-entityHeader-topbarTitle {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  text-transform: uppercase;
+  font-weight: 400 !important;
+  font-size: 20px !important;
+}
+
+/* Action row: the play button is Tab's white rounded tile. */
+.main-actionBar-ActionBar {
+  background: transparent !important;
+}
+.main-actionBar-ActionBar .main-playButton-PlayButton [class*="button-primary__inner"] {
+  border-radius: 12px !important;
+  background-color: #f4f4f4 !important;
+  color: #000000 !important;
+}
+
+/* Song list: a hairline card, mono rows, capital column headings. */
+.main-trackList-trackList {
+  border: 0.5px solid rgba(255, 255, 255, .08);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .35);
+}
+.main-trackList-trackListHeaderRow,
+.main-trackList-trackListHeaderRow .main-trackList-column {
+  text-transform: uppercase;
+  font-size: 11px !important;
+  letter-spacing: .08em;
+  color: #7c7c7c !important;
+}
+.main-trackList-trackListHeaderStuck {
+  background-color: rgba(0, 0, 0, .6) !important;
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+}
+.main-trackList-trackListRow:hover {
+  background-color: rgba(255, 255, 255, .05) !important;
+}
+.main-trackList-trackListRow.main-trackList-selected,
+.main-trackList-trackListRow[aria-selected="true"] {
+  background-color: rgba(255, 255, 255, .08) !important;
+}
+.main-trackList-rowTitle {
+  color: #c4c4c4 !important;
+}
+.main-trackList-rowImage {
+  border-radius: 4px !important;
+}
+/* The playing song: white and bold, with a still white ▶ instead of Spotify's dancing green bars. */
+.main-trackList-trackListRow:has(.main-trackList-playingIcon) {
+  background-color: rgba(255, 255, 255, .05) !important;
+}
+.main-trackList-trackListRow:has(.main-trackList-playingIcon) .main-trackList-rowTitle {
+  color: #f4f4f4 !important;
+  font-weight: 600 !important;
+}
+img.main-trackList-playingIcon {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 2l9 5-9 5z' fill='%23f4f4f4'/%3E%3C/svg%3E");
+  width: 12px !important;
+  height: 12px !important;
+}
+
+/* Covers stay in colour; the grey-covers dial (00-dials.css) turns them grey until hovered. Never the playing one. */
+.main-cardImage-image,
+.main-trackList-rowImage,
+.Root__nav-bar [role="row"] img {
+  filter: grayscale(var(--nateay-grey-covers));
+}
+.main-card-card:hover .main-cardImage-image,
+.main-trackList-trackListRow:hover .main-trackList-rowImage,
+.Root__nav-bar [role="row"]:hover img {
+  filter: none;
+}

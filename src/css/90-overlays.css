@@ -1,0 +1,135 @@
+/* Menus, tooltips, pop-ups, dialogs, Search's genre tiles and Settings: the same dark glass, hairlines and greys. */
+
+/* Right-click and "..." menus (Spotify 1.3.13 draws them as div[role=menu] with menu-row items; older ones as
+   .main-contextMenu-*): dark glass, a hairline, a soft shadow; the row under the mouse gets a faint white wash.
+   Remove and delete stay grey (Spotify's "negative" colour is grey in 10-base.css). */
+[role="menu"][class*="-menu"],
+.main-contextMenu-menu {
+  background-color: rgba(10, 10, 10, .6) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border: 0.5px solid rgba(255, 255, 255, .09);
+  border-radius: 10px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+[role="menuitem"][class*="-menu-row"],
+.main-contextMenu-menuItemButton {
+  color: #c4c4c4 !important;
+  border-radius: 6px !important;
+}
+[role="menuitem"][class*="-menu-row"] * {
+  color: inherit !important;
+}
+[role="menuitem"][class*="-menu-row"]:hover,
+[role="menuitem"][class*="-menu-row"]:focus-visible,
+[role="menuitem"][class*="-menu-row"][aria-expanded="true"],
+.main-contextMenu-menuItemButton:hover,
+.main-contextMenu-menuItemButton:focus-visible,
+.main-contextMenu-menuItemButton[aria-expanded="true"] {
+  background-color: rgba(255, 255, 255, .08) !important;
+  color: #f4f4f4 !important;
+}
+[role="menu"][class*="-menu"] [role="separator"],
+.main-contextMenu-dividerAfter::after,
+.main-contextMenu-dividerBefore::before {
+  border-color: rgba(255, 255, 255, .08) !important;
+  background-color: rgba(255, 255, 255, .08) !important;
+}
+.main-contextMenu-menuHeading {
+  font-size: 11px !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7c7c7c !important;
+}
+
+/* Tooltips (Spotify draws them in a .main-contextMenu-tippy box) and pop-ups. */
+.main-contextMenu-tippy {
+  background-color: rgba(10, 10, 10, .92) !important;
+  color: #f4f4f4 !important;
+  border: 0.5px solid rgba(255, 255, 255, .12);
+  border-radius: 6px !important;
+}
+[class*="-tooltip"]:not([class*="tooltip-trigger"]) {
+  background-color: rgba(10, 10, 10, .9) !important;
+  color: #f4f4f4 !important;
+  border: 0.5px solid rgba(255, 255, 255, .12);
+  border-radius: 6px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5) !important;
+}
+[class*="-popover"]:not([class*="popover-trigger"]):not([class*="popover-navigation"]):not([class*="popover__"]):not([class*="popover-onboarding__"]) {
+  background-color: rgba(10, 10, 10, .75) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 0.5px solid rgba(255, 255, 255, .09);
+  border-radius: 12px !important;
+  color: #c4c4c4 !important;
+}
+
+/* Dialogs ("Delete playlist?", alerts, full-screen dialogs): dark glass with a hairline. */
+[class*="-dialog-alert"]:not([class*="__"]),
+[class*="-dialog-confirmation"]:not([class*="__"]),
+[class*="-dialog-full-screen"]:not([class*="__"]) {
+  background-color: rgba(10, 10, 10, .85) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 0.5px solid rgba(255, 255, 255, .09);
+  border-radius: 12px !important;
+  color: #c4c4c4 !important;
+}
+[class*="-dialog-alert__title"],
+[class*="-dialog-confirmation__title"] {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  text-transform: uppercase;
+  font-weight: 400 !important;
+  font-size: 20px !important;
+  color: #f4f4f4 !important;
+}
+
+/* Search: Spotify's coloured category blocks (a link holding a painted block with its name) become black hairline
+   tiles; each keeps its picture in colour. */
+a > div[style*="background-color"]:has(> [class*="text-title-small"]) {
+  background-color: #000000 !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, .09);
+  border-radius: 8px !important;
+}
+a:hover > div[style*="background-color"]:has(> [class*="text-title-small"]) {
+  background-color: rgba(255, 255, 255, .05) !important;
+}
+a > div[style*="background-color"]:has(> [class*="text-title-small"]) span {
+  color: #f4f4f4 !important;
+}
+
+/* Settings: the page title in LED, section titles as small capitals. */
+[data-testid="settings-page"] h1 {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  text-transform: uppercase;
+  font-weight: 400 !important;
+  font-size: 40px !important;
+}
+[data-testid="settings-page"] h2 {
+  font-size: 11px !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7c7c7c !important;
+}
+
+/* The Spicetify Marketplace: its headings in LED, everything else on the theme's own scale (its descriptions come in
+   Arial, its headings in odd sizes). */
+.marketplace-header__label,
+.marketplace-card-type-heading {
+  font: 400 20px/1.2 "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  text-transform: uppercase;
+  color: #f4f4f4 !important;
+}
+.marketplace-content .main-cardHeader-text {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.marketplace-card__author,
+.marketplace-card-desc,
+.marketplace-card__tags-more-btn,
+.marketplace-content [class*="marketplace-card"] span {
+  font-family: "Nateay Mono", Menlo, monospace !important;
+  font-size: 12px !important;
+  color: #9a9a9a !important;
+}

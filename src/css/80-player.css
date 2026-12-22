@@ -1,0 +1,66 @@
+/* Player bar: Tab's glass strip. On the left the song in white over the artist in grey, in the middle Tab's white rounded
+   play tile, and Tab's sliders: a grey track, a white fill, an always-visible white knob. */
+[data-testid="now-playing-widget-v2"] [data-testid="context-item-link"],
+[data-testid="now-playing-widget-v2"] [data-testid="context-item-link"] * {
+  color: #f4f4f4 !important;
+  font-weight: 600;
+}
+[data-testid="now-playing-widget-v2-byline"],
+[data-testid="now-playing-widget-v2-byline"] a,
+[data-testid="context-item-info-quality"],
+[data-testid="context-item-info-quality"] button {
+  color: #9a9a9a !important;
+}
+.main-nowPlayingWidget-coverArt img {
+  border-radius: 6px !important;
+}
+
+/* The play/pause tile. Spotify's inner box keeps its own 32 px at the tile's left edge; here it fills the tile, so the
+   icon sits in the middle. */
+[data-testid="control-button-playpause"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  background-color: #f4f4f4 !important;
+  color: #000000 !important;
+}
+[data-testid="control-button-playpause"] > span {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+[data-testid="control-button-playpause"] svg {
+  fill: #000000 !important;
+}
+[data-testid="player-controls"] button:not([data-testid="control-button-playpause"]) {
+  color: #c4c4c4;
+}
+
+/* Sliders: progress and volume. */
+[data-testid="progress-bar"] .x-progressBar-progressBarBg > div {
+  background-color: rgba(255, 255, 255, .16) !important;
+}
+[data-testid="progress-bar"] .x-progressBar-progressFillColor,
+[data-testid="progress-bar"]:hover .x-progressBar-progressFillColor {
+  background-color: #f4f4f4 !important;
+}
+[data-testid="progress-bar-handle"] {
+  opacity: 1 !important;
+  width: 11px !important;
+  height: 11px !important;
+  background-color: #f4f4f4 !important;
+  box-shadow: none !important;
+}
+[data-testid="playback-position"],
+[data-testid="playback-duration"] {
+  color: #9a9a9a !important;
+  font-size: 11px !important;
+}

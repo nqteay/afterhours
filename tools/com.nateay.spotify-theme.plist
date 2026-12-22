@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Nateay update helper. tools/install.sh copies this into ~/Library/LaunchAgents with __HELPER__ filled in
+     (~/.config/spicetify/nateay: macOS doesn't let background jobs into ~/Downloads, where the project lives).
+     It runs reapply.sh when Spotify's app folder changes (an update), every 10 minutes, and at login. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.nateay.spotify-theme</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__HELPER__/reapply.sh</string>
+  </array>
+  <key>WatchPaths</key>
+  <array>
+    <string>/Applications/Spotify.app/Contents/Resources/Apps</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>600</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__HELPER__/reapply.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HELPER__/reapply.log</string>
+</dict>
+</plist>

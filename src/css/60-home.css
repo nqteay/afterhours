@@ -1,0 +1,82 @@
+/* Home: the sky is a big banner (half the window's height, up to 640 px). It slides
+   up under the filter row (Spotify's sticky bar is clear at the top), so the filters sit on the sky; the greeting sits
+   below them. Quick picks are hairline tiles, shelf titles LED, cards without grey boxes. */
+[data-testid="home-page"] > .nateay-sky,
+html:not([data-nateay-phase]) [data-testid="home-page"]::before {
+  height: clamp(320px, 50vh, 640px);
+  margin-top: -64px;
+  border-radius: 12px 12px 0 0;
+  border-width: 0;
+}
+[data-testid="home-page"] > .nateay-sky .nateay-sky-greeting {
+  top: 88px;
+  left: var(--nateay-inset, 40px); /* where Home's content starts: theme.js measures it */
+  /* It fades out over the first 45 px of scrolling, or it would slide under the filters. */
+  animation: nateay-greeting-away linear both;
+  animation-timeline: scroll(nearest);
+  animation-range: 0px 45px;
+}
+@keyframes nateay-greeting-away {
+  to { opacity: 0; }
+}
+/* "clip", not "hidden": a hidden box counts as a scroller, and the greeting has to follow the page's. */
+[data-testid="home-page"] > .nateay-sky {
+  overflow: clip;
+}
+html:not([data-nateay-phase]) [data-testid="home-page"]::before {
+  padding: 88px 40px 0;
+}
+
+/* The strip behind the filters, which Spotify fades in when Home scrolls and tints with a playlist's colour: dark glass.
+   It's the empty layer right before the row that holds the filters. */
+div:empty:has(+ div .search-searchCategory-categoryGrid) {
+  background: rgba(0, 0, 0, .55) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.1);
+  backdrop-filter: blur(24px) saturate(1.1);
+  border-bottom: 0.5px solid rgba(255, 255, 255, .06);
+}
+/* Spotify's colour wash behind the top of Home (grey, or a playlist's colour), and the 4 px gap it showed through. */
+div:empty[style^="background-color"]:has(~ [data-testid="home-page"]) {
+  display: none !important;
+}
+[data-testid="home-page"] {
+  padding-top: 0 !important;
+}
+/* No outline around the filters here: on the sky, its short sides showed up as stray lines. */
+.search-searchCategory-categoryGrid:has([class*="legacy-chip__inner"]) {
+  border: 0 !important;
+}
+
+/* Quick picks (the small tiles at the top): hairline, no fill. */
+[data-testid="shortcut-background"] {
+  background-color: transparent !important;
+}
+[data-testid="home-page"] [data-testid="shortcut-background"] + *,
+[data-testid="home-page"] :has(> [data-testid="shortcut-background"]) {
+  border-radius: 8px;
+}
+[data-testid="home-page"] :has(> [data-testid="shortcut-background"]) {
+  background-color: rgba(0, 0, 0, .3) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, .08);
+}
+
+/* Shelf titles in LED. */
+[data-testid="component-shelf"] h2,
+[data-testid="component-shelf"] h2 a {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  font-weight: 400 !important;
+  text-transform: uppercase;
+  font-size: 20px !important;
+  letter-spacing: 0 !important;
+  color: #f4f4f4 !important;
+}
+
+/* Cards: no grey box; a hairline appears on hover. */
+.main-card-card,
+[class*="card__on-click"] {
+  background-color: transparent !important;
+}
+.main-card-card:hover {
+  background-color: rgba(255, 255, 255, .04) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, .08);
+}

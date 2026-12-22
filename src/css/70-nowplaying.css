@@ -1,0 +1,50 @@
+/* Now Playing (the right panel): the playlist's name in LED at the top, and cards as faint glass with hairlines
+   instead of grey boxes or the song-coloured lyrics card. The cards paint Spotify's "elevated" colour, so that is
+   what changes (their own class names are throwaway hashes). */
+.main-nowPlayingView-container,
+.main-nowPlayingView-container .encore-base-set {
+  --background-elevated-base: rgba(255, 255, 255, .035) !important;
+  --background-elevated-highlight: rgba(255, 255, 255, .06) !important;
+}
+.main-nowPlayingView-container .main-trackInfo-overlay [class*="text-body-medium-bold"] {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  font-weight: 400 !important;
+  text-transform: uppercase;
+  font-size: 20px !important;
+}
+.main-nowPlayingView-container h2 {
+  font-size: 11px !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #c4c4c4 !important;
+}
+.main-nowPlayingView-container [class*="text-title-small"] {
+  color: #f4f4f4 !important;
+  font-weight: 600 !important;
+}
+
+/* The lyrics card: a small LED board. Spotify gives it the lyrics colours, so 95-watch.css dresses it like the big one:
+   "Show more" opens the live version, where the line being sung is white and the rest dim. Never set a colour on the
+   lines here: that hides the highlight. It's solid black, because a Canvas video ends halfway down behind it and its
+   edge showed through glass. The lines are LED at 20 px; the label and buttons are mono capitals. */
+[data-testid="lyrics-npv-section"] {
+  background-color: #000000 !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, .12);
+  border-radius: 10px !important;
+}
+[data-testid="lyrics-npv-section"] [dir="auto"] {
+  font-size: 20px !important;
+}
+[data-testid="lyrics-npv-section"] [class*="encore-text-body-medium-bold"],
+[data-testid="lyrics-npv-section"] h2,
+[data-testid="lyrics-npv-section"] button,
+[data-testid="lyrics-npv-section"] button * {
+  font-family: "Nateay Mono", Menlo, monospace !important;
+  font-size: 11px !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase;
+}
+[data-testid="lyrics-npv-section"] [class*="encore-text-body-medium-bold"],
+[data-testid="lyrics-npv-section"] h2 {
+  color: #9a9a9a !important;
+}

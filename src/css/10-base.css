@@ -1,0 +1,154 @@
+/* Fonts: SF Mono everywhere, like Tab; the LED font only where a rule asks for it. */
+:root {
+  --encore-body-font-stack: "Nateay Mono", Menlo, monospace !important;
+  --encore-title-font-stack: "Nateay Mono", Menlo, monospace !important;
+  --encore-variable-font-stack: "Nateay Mono", Menlo, monospace !important;
+  --encore-text-font-family: "Nateay Mono", Menlo, monospace !important;
+}
+body {
+  font-family: "Nateay Mono", Menlo, monospace;
+}
+
+/* One type scale for the whole app. SF Mono at four sizes: 11 px for capital labels, 12 px for second
+   lines (artists, counts, dates), 13 px for everything else, 16 px for titles; weight 400, and 600 for emphasis.
+   Spotify's own sizes are mapped onto it. The LED font only at multiples of 10 px: its dots are a tenth of its size,
+   so they land on whole pixels and every LED word has the same dots. */
+:root,
+.encore-layout-themes,
+.encore-small-devices-theme,
+.encore-medium-devices-theme {
+  --encore-text-size-smaller-3: 11px !important;
+  --encore-text-size-smaller-2: 12px !important;
+  --encore-text-size-smaller: 13px !important;
+  --encore-text-size-base: 13px !important;
+  --encore-text-size-larger: 16px !important;
+}
+:where([class*="encore-text-"][class*="-bold"], [class*="encore-text-title"], [class*="encore-text-headline"]) {
+  font-weight: 600 !important;
+}
+.nateay-led {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace;
+  text-transform: uppercase;
+}
+
+/* Colours: Tab's palette on Spotify's own colour sets. No accent colour: what was green is white. */
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+.encore-dark-theme .encore-app-frame-set,
+.encore-dark-theme .encore-muted-accent-set,
+[style*="--header-text-color"] {
+  --background-base: #000000 !important;
+  --background-highlight: #141414 !important;
+  --background-press: #000000 !important;
+  --background-elevated-base: #0b0b0b !important;
+  --background-elevated-highlight: #141414 !important;
+  --background-elevated-press: #0b0b0b !important;
+  --background-tinted-base: rgba(255, 255, 255, .06) !important;
+  --background-tinted-highlight: rgba(255, 255, 255, .09) !important;
+  --background-tinted-press: rgba(255, 255, 255, .12) !important;
+  --text-base: #f4f4f4 !important;
+  --text-subdued: #9a9a9a !important;
+  --text-bright-accent: #f4f4f4 !important;
+  --text-negative: #c4c4c4 !important;
+  --text-warning: #c4c4c4 !important;
+  --text-positive: #f4f4f4 !important;
+  --text-announcement: #c4c4c4 !important;
+  --essential-base: #f4f4f4 !important;
+  --essential-subdued: #4d4d4d !important;
+  --essential-bright-accent: #f4f4f4 !important;
+  --essential-negative: #c4c4c4 !important;
+  --essential-warning: #c4c4c4 !important;
+  --essential-positive: #f4f4f4 !important;
+  --essential-announcement: #c4c4c4 !important;
+  --decorative-base: #f4f4f4 !important;
+  --decorative-subdued: #1a1a1a !important;
+}
+
+/* The full-screen view paints its header and buttons from the song's colour (variables written on the element, reset in
+   the list above too): grey instead. */
+[style*="--header-text-color"] {
+  --header-text-color: #c4c4c4 !important;
+}
+
+/* Filter chips become Tab's segmented control: one hairline box, mono capitals, the chosen one white. */
+:is([role="listbox"], .search-searchCategory-categoryGrid):has([class*="legacy-chip__inner"]) {
+  border: 0.5px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px !important;
+}
+[class*="legacy-chip__inner"] {
+  background-color: transparent !important;
+  color: #9a9a9a !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+[class*="legacy-chip__inner"]:hover {
+  color: #f4f4f4 !important;
+}
+[class*="legacy-chip__inner--selected"] {
+  background-color: #f4f4f4 !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+}
+
+/* Toggles: Tab's white pill with a black knob when on, grey when off. */
+[class*="form-toggle__wrapper"] {
+  background-color: #2a2a2a;
+}
+input:checked + [class*="form-toggle__wrapper"] {
+  background-color: #f4f4f4 !important;
+}
+[class*="form-toggle__indicator"] {
+  background-color: #9a9a9a !important;
+}
+input:checked + [class*="form-toggle__wrapper"] [class*="form-toggle__indicator"] {
+  background-color: #000000 !important;
+}
+
+/* Scrollbars: a thin grey thumb, no track. */
+.os-scrollbar-handle {
+  background: rgba(255, 255, 255, .16) !important;
+  border-radius: 3px !important;
+}
+.os-scrollbar-handle:hover {
+  background: rgba(255, 255, 255, .28) !important;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Spotify's green set (its big play buttons) becomes Tab's selected white: white with black on it. */
+.encore-dark-theme .encore-bright-accent-set,
+.encore-dark-theme .encore-positive-set,
+.encore-dark-theme .encore-announcement-set {
+  --background-base: #f4f4f4 !important;
+  --background-highlight: #ffffff !important;
+  --background-press: #c4c4c4 !important;
+  --background-elevated-base: #ffffff !important;
+  --background-elevated-highlight: #ffffff !important;
+  --background-elevated-press: #c4c4c4 !important;
+  --background-tinted-base: #f4f4f4 !important;
+  --background-tinted-highlight: #ffffff !important;
+  --background-tinted-press: #c4c4c4 !important;
+  --text-base: #000000 !important;
+  --text-subdued: #000000 !important;
+  --essential-base: #000000 !important;
+  --essential-subdued: #000000 !important;
+}
+
+/* Spotify green written straight into SVGs (for example the glow ring around a card's play button) becomes white. */
+[stroke="#1ed760" i], [stroke="#1db954" i], [stroke="#3be477" i] {
+  stroke: #f4f4f4 !important;
+}
+[fill="#1ed760" i], [fill="#1db954" i], [fill="#3be477" i] {
+  fill: #f4f4f4 !important;
+}
+/* ...and inside Spotify's own picture files: the green "now playing" bars (a still SVG and a dancing GIF, on Home's
+   quick picks and elsewhere) become the same bars, white and still. */
+img[src*="equaliser-green"],
+img[src*="equaliser-animated-green"] {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M4 14h2V0H4zM0 14h2V4H0zm12-7v7h2V7zm-4 7h2v-4H8z' fill='%23f4f4f4'/%3E%3C/svg%3E");
+}

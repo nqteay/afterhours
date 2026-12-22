@@ -1,0 +1,93 @@
+/* The night watch: in Spotify's expanded Now Playing view (artwork, Canvas or artist image), the live sky fills the
+   first screen and the song sits under it in LED, the artist in grey. No cover, no colour, no clock. The view's own
+   buttons along the top stay where they are. */
+._globalTranslateSubtitlesForBelowFoldCards:has(> .nateay-watch) {
+  position: relative !important;
+}
+.nateay-watch {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2;
+  height: auto !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  pointer-events: none;
+}
+.nateay-watch .nateay-sky-greeting {
+  display: none;
+}
+.nateay-watch-song {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 56px;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 0 4px #000;
+}
+.nateay-watch-title {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace;
+  font-size: 50px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: #f4f4f4;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.nateay-watch-artist {
+  margin-top: 12px;
+  font: 16px "Nateay Mono", Menlo, monospace;
+  color: #9a9a9a;
+}
+
+/* The LED lyrics board: Spotify sets the lyrics colours as variables on the lyrics column (their class names are
+   throwaway hashes), so the colours change there. Behind the lines, a field of dim unlit dots like an LED ticker board.
+   The line being sung is Tab's white and glows; lines to come are dim grey; Spotify draws sung lines in that grey at
+   half strength, so they fade out behind the singer. */
+[style*="--lyrics-color-active"] {
+  --lyrics-color-active: #f4f4f4 !important;
+  --lyrics-color-passed: #4d4d4d !important;
+  --lyrics-color-inactive: #4d4d4d !important;
+  --lyrics-color-background: #000000 !important;
+  --lyrics-color-messaging: #9a9a9a !important;
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  text-transform: uppercase;
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Crect width='3' height='3' fill='%23161616'/%3E%3C/svg%3E") 0 0 / 5px 5px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 0.5px #1a1a1a;
+}
+[style*="--lyrics-color-active"] * {
+  font-family: inherit !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+/* The glow is each line's own colour at half strength, so only the white line really shows one: a lit LED. Spotify's
+   size for the lines (it changes with the window) is rounded down to a multiple of 10 px, so the dots stay even. */
+[style*="--lyrics-color-active"] [dir="auto"] {
+  font-size: round(down, 1em, 10px) !important;
+  text-shadow: 0 0 14px color-mix(in srgb, currentColor 50%, transparent);
+}
+/* Lyrics with no timings (theme.js marks them "static"): no line will ever light up, so every line is lit, no glow. */
+[style*="--lyrics-color-active"][data-nateay-lyrics="static"] {
+  --lyrics-color-inactive: #c4c4c4 !important;
+}
+[style*="--lyrics-color-active"][data-nateay-lyrics="static"] [dir="auto"] {
+  text-shadow: none;
+}
+/* The lyrics view's own background (a gradient of the song's colours) goes black. */
+[style*="--cinema-mode-bg-color-from"] {
+  --cinema-mode-bg-color-from: #000000 !important;
+  --cinema-mode-bg-color-to: #000000 !important;
+}
+
+/* The expanded view's mode buttons (artwork, Canvas, artist image, lyrics): Spotify paints the chosen one in the song's
+   colour; here it's Tab's selected white with a black icon. */
+button[aria-label^="Show "][aria-checked="true"] {
+  background-color: #f4f4f4 !important;
+  color: #000000 !important;
+}
+button[aria-label^="Show "][aria-checked="true"] svg {
+  fill: #000000 !important;
+}

@@ -1,0 +1,145 @@
+/* Right-click and "..." menus (Spotify 1.3 draws them as div[role=menu] with menu-row items; older ones as
+   .main-contextMenu-*): dark glass, a hairline, a soft shadow; the row under the mouse gets a faint white wash.
+   Remove and delete stay grey (Spotify's "negative" colour is grey in 10-base.css). */
+[role="menu"][class*="-menu"],
+.main-contextMenu-menu {
+  background-color: rgba(10, 10, 10, .6) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border: 0.5px solid rgba(255, 255, 255, .09);
+  border-radius: 10px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+[role^="menuitem"][class*="-menu-row"],
+.main-contextMenu-menuItemButton {
+  color: #c4c4c4 !important;
+  border-radius: 6px !important;
+}
+[role^="menuitem"][class*="-menu-row"] :not([class*="-tag"], [class*="-tag"] *) { /* a tag ("Beta") keeps its own colours */
+  color: inherit !important;
+}
+[role^="menuitem"][class*="-menu-row"]:hover,
+[role^="menuitem"][class*="-menu-row"]:focus-visible,
+[role^="menuitem"][class*="-menu-row"][aria-expanded="true"],
+.main-contextMenu-menuItemButton:hover,
+.main-contextMenu-menuItemButton:focus-visible,
+.main-contextMenu-menuItemButton[aria-expanded="true"] {
+  background-color: rgba(255, 255, 255, .08) !important;
+  color: #f4f4f4 !important;
+}
+[role="menu"][class*="-menu"] [role="separator"],
+.main-contextMenu-dividerAfter::after,
+.main-contextMenu-dividerBefore::before {
+  border-color: rgba(255, 255, 255, .08) !important;
+  background-color: rgba(255, 255, 255, .08) !important;
+}
+.main-contextMenu-menuHeading {
+  font-size: 11px !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7c7c7c !important;
+}
+
+/* A sub-menu sits in a pop-up of its own: that one is the box, and looks like any other menu. */
+[class*="-popover"]:not([class*="popover__"]):not([class*="popover-trigger"]):not([class*="popover-navigation"]):has(> [role="menu"][class*="-menu"]) {
+  background-color: rgba(10, 10, 10, .6) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border-radius: 10px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+[class*="-popover"]:not([class*="popover__"]) > [role="menu"][class*="-menu"] {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* The icons Spotify leaves out (theme.js says which, by data-nateay-icon), in the empty slot at the start of the row. Drawn as a
+   mask, so they take the grey of Spotify's own and light up with them. The little liked-songs picture makes way for a heart. */
+[role="menu"] [data-nateay-icon] > :first-child > img {
+  display: none;
+}
+[role="menu"] [data-nateay-icon] > :first-child::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-color: #9a9a9a;
+  -webkit-mask: var(--nateay-icon) center / 16px no-repeat;
+  mask: var(--nateay-icon) center / 16px no-repeat;
+}
+[role="menu"] [class*="-menu-row"]:is(:hover, :focus-visible, [aria-expanded="true"]) > :first-child svg {
+  fill: #f4f4f4 !important;
+}
+[role="menu"] [data-nateay-icon]:is(:hover, :focus-visible, [aria-expanded="true"]) > :first-child::before {
+  background-color: #f4f4f4;
+}
+/* An arrow, not a solid triangle, where a row opens another menu. (Spotify turns the drawing on its side.) */
+[role="menuitem"][aria-haspopup="menu"] > :nth-child(3) svg > path {
+  d: path("M4 10.25 8 6.25l4 4");
+  fill: none;
+  stroke: #7c7c7c;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[role="menuitem"][aria-haspopup="menu"]:is(:hover, :focus-visible, [aria-expanded="true"]) > :nth-child(3) svg > path {
+  stroke: #f4f4f4;
+}
+/* Shortcuts as little keys. */
+[role="menu"] [class*="-menu-row"] > :nth-child(3) [aria-hidden="true"] > [class*="encore-text-marginal"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 3px;
+  padding: 0 4px;
+  border: 0.5px solid rgba(255, 255, 255, .16);
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, .03);
+  font-size: 11px !important;
+  line-height: 1 !important;
+  color: #8a8a8a !important;
+}
+[role="menu"] [aria-keyshortcuts="Backspace"] > :nth-child(3) [aria-hidden="true"] > [class*="encore-text-marginal"] {
+  font-size: 15px !important; /* the delete sign is drawn small in its box */
+}
+/* A menu's headings ("Sort by") in small capitals, in line with the words under them. */
+[role="menu"] [class*="menu-section-header"] {
+  padding-inline: 12px !important;
+}
+[role="menu"] [class*="menu-section-header"] * {
+  font-size: 11px !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7c7c7c !important;
+}
+[data-nateay-icon="heart"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13.9 2.6 8.3a3.4 3.4 0 0 1 0-4.8 3.3 3.3 0 0 1 4.7 0l.7.7.7-.7a3.3 3.3 0 0 1 4.7 0 3.4 3.4 0 0 1 0 4.8z'/%3E%3C/svg%3E"); }
+[data-nateay-icon="heart-full"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13.9 2.6 8.3a3.4 3.4 0 0 1 0-4.8 3.3 3.3 0 0 1 4.7 0l.7.7.7-.7a3.3 3.3 0 0 1 4.7 0 3.4 3.4 0 0 1 0 4.8z'/%3E%3C/svg%3E"); }
+[data-nateay-icon="trash"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.25 4.25h11.5M5.75 4V2.25h4.5V4M3.9 4.5l.6 9.25h7l.6-9.25M6.6 7v4M9.4 7v4'/%3E%3C/svg%3E"); }
+[data-nateay-icon="disc"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.25 8A6.25 6.25 0 1 1 1.75 8a6.25 6.25 0 0 1 12.5 0zM9.6 8a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0z'/%3E%3C/svg%3E"); }
+[data-nateay-icon="person"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.9 5.1a2.9 2.9 0 1 1-5.8 0 2.9 2.9 0 0 1 5.8 0zM2.5 14.25c.2-2.6 2.4-4 5.5-4s5.3 1.4 5.5 4'/%3E%3C/svg%3E"); }
+[data-nateay-icon="radio"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.6 8a.6.6 0 1 1-1.2 0 .6.6 0 0 1 1.2 0zM5.2 10.8a4 4 0 0 1 0-5.6M10.8 5.2a4 4 0 0 1 0 5.6M2.9 13.1a7.2 7.2 0 0 1 0-10.2M13.1 2.9a7.2 7.2 0 0 1 0 10.2'/%3E%3C/svg%3E"); }
+[data-nateay-icon="page"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 1.75h10v12.5H3zM5.5 5.25h5M5.5 8h5M5.5 10.75h3'/%3E%3C/svg%3E"); }
+[data-nateay-icon="block"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.25 8A6.25 6.25 0 1 1 1.75 8a6.25 6.25 0 0 1 12.5 0zM3.6 3.6l8.8 8.8'/%3E%3C/svg%3E"); }
+[data-nateay-icon="check"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.25 8A6.25 6.25 0 1 1 1.75 8a6.25 6.25 0 0 1 12.5 0zM5.1 8.2l2.1 2.1 3.8-4.4'/%3E%3C/svg%3E"); }
+[data-nateay-icon="minus"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.25 8A6.25 6.25 0 1 1 1.75 8a6.25 6.25 0 0 1 12.5 0zM5 8h6'/%3E%3C/svg%3E"); }
+[data-nateay-icon="info"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.25 8A6.25 6.25 0 1 1 1.75 8a6.25 6.25 0 0 1 12.5 0zM8 7.25v4M8 4.5v1'/%3E%3C/svg%3E"); }
+[data-nateay-icon="lock"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.25h10v7H3zM5.25 7V4.75a2.75 2.75 0 0 1 5.5 0V7'/%3E%3C/svg%3E"); }
+[data-nateay-icon="globe"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.25 8A6.25 6.25 0 1 1 1.75 8a6.25 6.25 0 0 1 12.5 0zM1.75 8h12.5M8 1.75c2.2 1.8 2.9 4 2.9 6.25S10.2 12.45 8 14.25C5.8 12.45 5.1 10.25 5.1 8S5.8 3.55 8 1.75z'/%3E%3C/svg%3E"); }
+[data-nateay-icon="invite"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.85 4.9a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0zM1.5 13.75c.2-2.5 2-4 4.75-4s4.55 1.5 4.75 4M12.5 4.25v4.5M10.25 6.5h4.5'/%3E%3C/svg%3E"); }
+[data-nateay-icon="folder"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.75 3h4.5l1.5 2h6.5v8.25H1.75z'/%3E%3C/svg%3E"); }
+[data-nateay-icon="plus"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 1.75v12.5M1.75 8h12.5'/%3E%3C/svg%3E"); }
+[data-nateay-icon="link"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5l3-3M7.25 4.5l1.4-1.4a3 3 0 0 1 4.25 4.25l-1.4 1.4M8.75 11.5l-1.4 1.4A3 3 0 0 1 3.1 8.65l1.4-1.4'/%3E%3C/svg%3E"); }
+[data-nateay-icon="pencil"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.9 2.4l2.7 2.7-8.3 8.3-3.3.6.6-3.3z'/%3E%3C/svg%3E"); }
+[data-nateay-icon="leave"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 2.25H3v11.5h6.5M6.75 8H14M11.25 5.25 14 8l-2.75 2.75'/%3E%3C/svg%3E"); }
+[data-nateay-icon="flag"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.25 14.5V2M3.25 2.5h9l-2 3 2 3h-9'/%3E%3C/svg%3E"); }
+[data-nateay-icon="screen"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.75 2.75h12.5v8.5H1.75zM5.25 13.75h5.5'/%3E%3C/svg%3E"); }
+[data-nateay-icon="eye"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.25 8C2.9 5.1 5.2 3.6 8 3.6S13.1 5.1 14.75 8C13.1 10.9 10.8 12.4 8 12.4S2.9 10.9 1.25 8zM9.9 8a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0z'/%3E%3C/svg%3E"); }
+[data-nateay-icon="mic"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10.25a2.75 2.75 0 0 0 2.75-2.75V4.25a2.75 2.75 0 0 0-5.5 0V7.5A2.75 2.75 0 0 0 8 10.25zM2.9 7.75a5.1 5.1 0 0 0 10.2 0M8 12.9v1.6'/%3E%3C/svg%3E"); }
+[data-nateay-icon="dot"] { --nateay-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.6 8a.6.6 0 1 1-1.2 0 .6.6 0 0 1 1.2 0z'/%3E%3C/svg%3E"); }

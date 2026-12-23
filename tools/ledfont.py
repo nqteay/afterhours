@@ -3,9 +3,11 @@
 
     python3 tools/ledfont.py      reads src/led-glyphs.json and writes src/fonts/nateay-led.ttf
 
-Each glyph is rows of "0"/"1", top row first, like Tab's PixelFont. Every lit pixel becomes one rounded square dot,
-78 units wide on a 100-unit grid, with corners rounded by a fifth of the dot as in Tab's PixelGrid. The bottom row
-sits on the baseline. Lowercase letters show the uppercase glyphs. The output is the same bytes for the same glyphs,
+Each glyph is seven rows of "0"/"1", top row first, like Tab's PixelFont; an accented letter has two more on top, and one
+with a tail has the rows below the line after a "|". Every lit pixel becomes one rounded square dot,
+78 units wide on a 100-unit grid, with corners rounded by a fifth of the dot as in Tab's PixelGrid. The seventh row
+sits on the baseline. Lowercase letters show the uppercase glyphs, and typographic twins (curly quotes, the en dash,
+no-break spaces) their plain ones; Cyrillic and Greek letters that look like Latin ones share their drawing. The output is the same bytes for the same glyphs,
 so a test can tell when the committed font is out of date.
 """
 import json
@@ -18,6 +20,11 @@ FAMILY = "Nateay LED"
 UPM, PIXEL, DOT = 1000, 100, 78
 RADIUS = round(DOT * 0.2)
 ASCENT, DESCENT = 800, 200
+TWINS = {"'": "‘’‚′", '"': "“”„″", "-": "‐‑–−", " ": "\u00a0\u2002\u2009\u200a\u202f", "~": "∼", "I": "ı"}
+# Cyrillic and Greek capitals that look exactly like a letter that's already drawn.
+LOOKALIKES = {"A": "АΑ", "B": "ВΒ", "C": "С", "E": "ЕΕ", "H": "НΗ", "I": "ІΙ", "J": "Ј", "K": "КΚ", "M": "МΜ", "N": "Ν", "O": "ОΟ", "P": "РΡ",
+              "S": "Ѕ", "T": "ТΤ", "X": "ХΧ", "Y": "Υ", "Z": "Ζ", "Ë": "Ё", "È": "Ѐ", "Ï": "ЇΪ", "Ÿ": "Ϋ", "Á": "Ά", "É": "Έ", "Í": "Ί",
+              "Ó": "Ό", "Ý": "Ύ", "Г": "Γ", "П": "Π", "Ф": "Φ", "Σ": "ς"}
 STAMP = 3848774400  # 2026-12-16 00:00 UTC in seconds since 1904: a fixed date keeps the output reproducible
 
 
@@ -28,13 +35,13 @@ def dot_contour(x0, y0):
             (x1, y1 - r, 1), (x1, y0 + r, 1), (x1, y0, 0), (x1 - r, y0, 1), (x0 + r, y0, 1), (x0, y0, 0)]
 
 
-def glyph_data(rows):
-    """The glyf record for one glyph (empty bytes if nothing is lit) and its bounding box."""
+def glyph_data(rows, line):
+    """The glyf record for one glyph (empty bytes if nothing is lit) and its bounding box. Row `line` sits on the baseline."""
     contours = []
     for r, row in enumerate(rows):
         for c, bit in enumerate(row):
             if bit == "1":
-                contours.append(dot_contour(c * PIXEL, (len(rows) - 1 - r) * PIXEL))
+                contours.append(dot_contour(c * PIXEL, (line - r) * PIXEL))
     if not contours:
         return b"", None
     points = [p for contour in contours for p in contour]
@@ -91,19 +98,24 @@ def checksum(data):
 
 
 def build_font(glyphs, out_path):
-    """Writes a TrueType font holding every glyph in `glyphs` (character -> "rrrrr/..." rows)."""
+    """Writes a TrueType font holding every glyph in `glyphs` (character -> "rrrrr/...|..." rows)."""
     order = list(glyphs)
     advances, boxes, records = [6 * PIXEL], [None], [b""]  # glyph 0 is an empty .notdef
     for ch in order:
-        rows = glyphs[ch].split("/")
-        data, box = glyph_data(rows)
+        body, _, below = glyphs[ch].partition("|")
+        rows = body.split("/")
+        line = len(rows) - 1
+        data, box = glyph_data(rows + (below.split("/") if below else []), line)
         advances.append((len(rows[0]) + 1) * PIXEL)
         boxes.append(box)
         records.append(data)
     mapping = {ord(ch): i + 1 for i, ch in enumerate(order)}
     for ch in order:
-        if ch.isupper() and ch.isascii() and ord(ch.lower()) not in mapping:
-            mapping[ord(ch.lower())] = mapping[ord(ch)]
+        if ch.isupper() and len(ch.lower()) == 1:
+            mapping.setdefault(ord(ch.lower()), mapping[ord(ch)])
+        alike = LOOKALIKES.get(ch, "")
+        for twin in TWINS.get(ch, "") + alike + alike.lower():
+            mapping.setdefault(ord(twin), mapping[ord(ch)])
 
     loca, offset = [], 0
     for data in records:

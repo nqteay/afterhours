@@ -1,21 +1,93 @@
-MIT License
+The Afterhours License
 
-Copyright (c) 2026 nqteay
+Copyright (c) 2026 Nateay (https://github.com/nqteay). Built with Claude Code.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+In short: use it and share it freely, always with my name on it. If you want
+to change it, ask me first.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"Afterhours" is everything in this repository, and anything built from it.
+"I" and "me" are Nateay.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+
+1. What you may do without asking
+
+   - Install Afterhours and use it, on as many computers as you like.
+   - Build it, and set the dials listed in the README under "Make it yours".
+     That is using it, not changing it.
+   - Give others exact copies of it, for free, as long as this file and the
+     credit below come along.
+
+
+2. Always give credit
+
+   Every copy of Afterhours, every changed version, and everything that has a
+   part of it in it says this where people can easily see it:
+
+       Afterhours by Nateay, https://github.com/nqteay/afterhours
+
+   Don't take the credit out, don't hide it, and don't pass Afterhours off as
+   your own.
+
+
+3. Ask before you change it
+
+   Get my permission in writing before you edit Afterhours, or use a part of
+   it (code, pictures, the LED letters) in something else. To ask, open an
+   issue: https://github.com/nqteay/afterhours/issues
+
+   Once I've said yes, change it in any way you like, unless my answer says
+   otherwise. The credit stays.
+
+
+4. Everything else
+
+   Any right that isn't given here stays with me. That includes selling
+   Afterhours, or charging for a copy of it: ask me first.
+
+   If you break these terms, you lose the rights they give you, until you
+   have put it right.
+
+   GitHub's own terms let its users view and fork public repositories on
+   GitHub. This license doesn't take that away, and a fork doesn't give you
+   permission to change Afterhours.
+
+
+5. No warranty
+
+   Afterhours comes as it is, without warranty of any kind. As far as the law
+   allows, I'm not liable for any damage or trouble that comes from using it.
+
+
+6. What isn't covered
+
+   The versions published up to 21 December 2026 (commit 9ee1194) came out
+   under the MIT License, and stay under it.
+
+   This license covers only what is mine to license. Spotify, Spicetify and
+   the fonts on your own computer belong to their makers.
+
+   The position of the sun (src/js/sky.js) is worked out with formulas from
+   SunCalc, https://github.com/mourner/suncalc, whose license is:
+
+       Copyright (c) 2026, Volodymyr Agafonkin
+       All rights reserved.
+
+       Redistribution and use in source and binary forms, with or without modification, are
+       permitted provided that the following conditions are met:
+
+          1. Redistributions of source code must retain the above copyright notice, this list of
+             conditions and the following disclaimer.
+
+          2. Redistributions in binary form must reproduce the above copyright notice, this list
+             of conditions and the following disclaimer in the documentation and/or other materials
+             provided with the distribution.
+
+       THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
+       EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+       MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+       COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+       EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+       SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+       HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+       TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+       SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

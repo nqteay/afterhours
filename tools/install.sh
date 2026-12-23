@@ -107,6 +107,14 @@ cp "$PROJECT/tools/reapply.sh" "$helper/reapply.sh"
 agent="$HOME/Library/LaunchAgents/com.nateay.spotify-theme.plist"
 mkdir -p "$HOME/Library/LaunchAgents"
 sed "s|__HELPER__|$helper|g" "$PROJECT/tools/com.nateay.spotify-theme.plist" > "$agent"
-launchctl bootout "gui/$(id -u)/com.nateay.spotify-theme" 2> /dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$agent"
-echo "Installed the update helper: $agent"
+LAUNCHCTL=${LAUNCHCTL:-/bin/launchctl}
+"$LAUNCHCTL" bootout "gui/$(id -u)/com.nateay.spotify-theme" 2> /dev/null || true
+# Just after an old helper has been let go, macOS can refuse the new one for a moment, so ask a few times.
+for try in 1 2 3 4 5 6 7 8 9 10; do
+  if "$LAUNCHCTL" bootstrap "gui/$(id -u)" "$agent" 2> /dev/null; then
+    echo "Installed the update helper: $agent"
+    exit 0
+  fi
+  sleep "${RETRY_WAIT:-0.5}"
+done
+echo "The update helper is in place ($agent), but macOS wouldn't start it just now. It starts by itself the next time you log in."

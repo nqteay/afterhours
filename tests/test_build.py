@@ -68,7 +68,7 @@ class BuildTests(unittest.TestCase):
 
     def test_theme_js_shape(self):
         self.assertTrue(self.js.startswith("(function(){"))
-        self.assertIn("const NATEAY_GLYPHS = {", self.js)
+        self.assertNotIn("GLYPHS", self.js)  # the letters are in the font; the script draws none
         self.assertNotIn("Spicetify.", self.js)
         self.assertLess(self.js.index("function skyState"), self.js.index("function nateayNow"))
 
@@ -80,6 +80,57 @@ class BuildTests(unittest.TestCase):
     def test_theme_dir_ignored(self):
         result = subprocess.run(["git", "check-ignore", "-q", "theme/user.css"], cwd=ROOT)
         self.assertEqual(result.returncode, 0)
+
+
+class StarStripTest(unittest.TestCase):
+    """The still stars behind the top bar (src/css/20-backdrop.css)."""
+
+    def setUp(self):
+        with open(os.path.join(ROOT, "src", "css", "20-backdrop.css"), encoding="utf-8") as f:
+            css = f.read()
+        svg = re.search(r"viewBox='0 0 (\d+) (\d+)'(.*?)%3C/svg", css)
+        self.wide, self.tall = int(svg.group(1)), int(svg.group(2))
+        self.stars = sorted((int(x), int(y)) for x, y in re.findall(r"M(\d+) (\d+)h1v1h-1z", svg.group(3)))
+
+    def test_stars_are_scattered_not_lined_up(self):
+        self.assertGreater(len(self.stars), 40)
+        rows = [y for _, y in self.stars]
+        for y in set(rows):
+            self.assertLessEqual(rows.count(y), len(rows) / 8, "too many stars share row %d" % y)
+        for (x1, y1), (x2, y2) in zip(self.stars, self.stars[1:]):
+            self.assertGreaterEqual(abs(y1 - y2), 2, "neighbours at %d and %d stand level" % (x1, x2))
+
+    def test_stars_keep_clear_of_buttons_and_panels(self):
+        # the window's own three buttons, back, forward and Marketplace take the first 90 cells
+        self.assertGreater(min(x for x, _ in self.stars), 90)
+        self.assertLessEqual(max(y for _, y in self.stars), self.tall - 5, "a star hugs the panels' top edge")
+        self.assertGreaterEqual(self.wide, 1280, "the strip repeats inside a wide window")
+
+
+class TestsLeaveTheMacAloneTest(unittest.TestCase):
+    """The tests and tools open Google Chrome with no window. That must never reach the person's own things."""
+
+    def scripts(self):
+        for folder in ("tests", "tools"):
+            for here, _, names in os.walk(os.path.join(ROOT, folder)):
+                for name in names:
+                    if name.endswith((".py", ".sh")) and os.path.join(here, name) != os.path.abspath(__file__):
+                        with open(os.path.join(here, name), encoding="utf-8") as f:
+                            yield name, f.read()
+
+    def test_chrome_gets_a_throwaway_profile_and_no_keychain(self):
+        """Without the mock keychain, Chrome looks for its password in the login keychain, and macOS asks about it on screen."""
+        using = [(name, text) for name, text in self.scripts() if "--headless" in text]
+        self.assertGreaterEqual(len(using), 3)
+        for name, text in using:
+            self.assertEqual(text.count("--use-mock-keychain"), text.count("--headless"), name)
+            self.assertEqual(text.count("--user-data-dir"), text.count("--headless"), name)
+
+    def test_page_tests_dont_install_the_theme(self):
+        """tools/build.py also copies the theme to where Spicetify reads it; the tests only need it built."""
+        with open(os.path.join(ROOT, "tests", "harness", "run.sh"), encoding="utf-8") as f:
+            run = f.read()
+        self.assertNotRegex(run, r'python3 "\$root/tools/build\.py"')
 
 
 if __name__ == "__main__":

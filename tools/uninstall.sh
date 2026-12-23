@@ -12,7 +12,7 @@
 # ~/.config/spicetify (its settings, the theme's copy, the Marketplace) and ~/.local/state/spicetify (its backup of
 # stock Spotify, which restore needs, so it goes last).
 #
-# Settings for tests: PGREP, OSASCRIPT, LAUNCHCTL.
+# Settings for tests: PGREP, OSASCRIPT, LAUNCHCTL, SPOTIFY_APP.
 set -u
 DRY=0
 [ "${1:-}" = "--dry-run" ] && DRY=1
@@ -20,6 +20,7 @@ case "${HOME:-}" in ""|"/") echo "HOME isn't set to a home folder; stopping." >&
 PGREP=${PGREP:-pgrep}
 OSASCRIPT=${OSASCRIPT:-osascript}
 LAUNCHCTL=${LAUNCHCTL:-launchctl}
+APPS="${SPOTIFY_APP:-/Applications/Spotify.app}/Contents/Resources/Apps"
 PLIST="$HOME/Library/LaunchAgents/com.nateay.spotify-theme.plist"
 SPICETIFY="$HOME/.spicetify/spicetify"
 MARKER="$HOME/.config/spicetify/nateay/installed-by-nateay"
@@ -41,6 +42,12 @@ steps() {
   fi
   echo "2. Spotify back to normal: spicetify restore"
   if [ "$DRY" = 1 ] || { [ "$1" = do ] && [ -x "$SPICETIFY" ]; }; then run "$SPICETIFY" restore; fi
+  # Only that backup can put Spotify back, so nothing more goes until it has: stock Spotify has an xpui.spa.
+  if [ "$DRY" = 0 ] && [ "$1" = do ] && [ -d "$APPS" ] && [ ! -e "$APPS/xpui.spa" ]; then
+    echo "Spicetify couldn't put Spotify back, most likely because macOS stopped it, so the rest stays for now." >&2
+    echo "Allow your terminal app under System Settings > Privacy & Security > App Management, then run this again." >&2
+    exit 1
+  fi
   echo "3. Spicetify's folders: $HOME/.spicetify, $HOME/.config/spicetify and $HOME/.local/state/spicetify"
   if [ "$DRY" = 1 ] || [ "$1" = do ]; then
     run rm -rf "$HOME/.spicetify" "$HOME/.config/spicetify" "$HOME/.local/state/spicetify"

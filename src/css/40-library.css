@@ -5,7 +5,7 @@
 }
 .main-yourLibraryX-header h1::before {
   content: "LIBRARY";
-  font: 20px/1 "Nateay LED", "Nateay Mono", Menlo, monospace;
+  font: var(--nateay-led)/1 "Nateay LED", "Nateay Mono", Menlo, monospace;
   color: #f4f4f4;
 }
 .main-yourLibraryX-header button {
@@ -27,7 +27,7 @@
   font-size: 13px !important;
 }
 .Root__nav-bar [class*="legacy-list-row-details"],
-.Root__nav-bar [class*="legacy-list-row-details"] * {
+.Root__nav-bar [class*="legacy-list-row-details"] :not([class*="-tag"], [class*="-tag"] *) { /* a tag's icon has its own colour */
   color: #9a9a9a !important;
   font-size: 12px !important;
 }
@@ -61,4 +61,13 @@
 /* Liked Songs: a black tile with a white heart instead of Spotify's purple gradient. */
 img[src*="liked-songs"] {
   content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='297' height='297' fill='none' stroke='%232a2a2a' stroke-width='3'/%3E%3Cpath d='M150 226s-70-44-70-100a40 40 0 0 1 70-26 40 40 0 0 1 70 26c0 56-70 100-70 100z' fill='%23f4f4f4'/%3E%3C/svg%3E");
+}
+/* Your Episodes and Local Files, green and blue in Spotify: the same black tile, with a bookmark and a folder. */
+img[src*="your-episodes"] {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='297' height='297' fill='none' stroke='%232a2a2a' stroke-width='3'/%3E%3Cpath d='M100 78a10 10 0 0 1 10-10h80a10 10 0 0 1 10 10v154l-50-38-50 38z' fill='%23f4f4f4'/%3E%3C/svg%3E");
+}
+.Root__nav-bar [aria-labelledby*="spotify:collection:local-files"] div:has(> svg:only-child) {
+  background: #000000 !important;
+  box-shadow: inset 0 0 0 0.5px #2a2a2a;
+  border-radius: 6px !important;
 }

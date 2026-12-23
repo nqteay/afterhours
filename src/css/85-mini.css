@@ -1,0 +1,38 @@
+/* The mini player: a little window of its own (theme.js copies this stylesheet into it and marks it "nateay-mini"). Black,
+   the cover over its own glow, the song as a small LED sign, the artist in grey. The red close dot goes grey. */
+html.nateay-mini body::before {
+  content: none; /* the stars behind the main window's panels */
+}
+html.nateay-mini [data-testid="pip-hover-element"] {
+  isolation: isolate;
+  background: #000000 !important;
+}
+html.nateay-mini [data-testid="pip-hover-element"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--background-image-url, none) center / cover no-repeat;
+  filter: blur(36px) brightness(.6) saturate(1.2);
+  pointer-events: none;
+}
+html.nateay-mini [data-testid="context-item-info-title"],
+html.nateay-mini [data-testid="context-item-info-title"] * {
+  font-family: "Nateay LED", "Nateay Mono", Menlo, monospace !important;
+  font-size: var(--nateay-led) !important;
+  font-weight: 400 !important;
+  text-transform: uppercase;
+  color: #f4f4f4 !important;
+}
+html.nateay-mini [data-testid="context-item-info-subtitles"],
+html.nateay-mini [data-testid="context-item-info-subtitles"] * {
+  font-size: 12px !important;
+  color: #9a9a9a !important;
+}
+/* The close dot is the only button in there with no name. */
+html.nateay-mini button:not([aria-label], [data-testid]):has(> svg:only-child) {
+  background-color: #4d4d4d !important;
+}
+html.nateay-mini button:not([aria-label], [data-testid]):has(> svg:only-child):hover {
+  background-color: #f4f4f4 !important;
+}

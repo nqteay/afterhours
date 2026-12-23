@@ -63,8 +63,13 @@
 }
 
 .Root__globalNav button[aria-label="Go back"],
-.Root__globalNav button[aria-label="Go forward"] {
+.Root__globalNav button[aria-label="Go forward"],
+.Root__globalNav button[aria-label="Marketplace"] {
   color: #9a9a9a !important;
+  background-color: transparent !important;
+}
+.Root__globalNav button[aria-label="Marketplace"]:hover {
+  color: #f4f4f4 !important;
 }
 
 /* Profile: a small grey circle with a hairline, like the rest of the chrome. */

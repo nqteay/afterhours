@@ -80,13 +80,14 @@ function _scenePines(x, width) {
   return top + 0.006 + 0.006 * _sceneNoise(x * 14, 3);
 }
 
-/* The moon at (u, v) moon radii from its middle: a clean pearl, lit from the side its phase says and fading softly
-   downward. No seas or craters: it's minimal on purpose. Up to half lit, the rest is 0 (just
-   sky); between half and full it's a solid grey, so the moon stays a circle. */
-function _sceneMoon(u, v, phase) {
-  var z = Math.sqrt(Math.max(0, 1 - u * u - v * v)), a = 2 * Math.PI * phase, facing = u * Math.sin(a) - z * Math.cos(a);
-  var rest = 0.50 * _sceneStep(0.52, 0.72, 0.5 - 0.5 * Math.cos(a));
-  return (rest + (1 - rest) * _sceneStep(-0.02, 0.10, facing)) * (1.04 - 0.50 * _sceneStep(-0.75, 1.15, v) * (1 - 0.25 * Math.max(0, facing)));
+/* The moon at (u, v) moon radii from its middle: a clean pearl, lit from the side its phase says, turned by `lean` so that
+   side faces the sun, and fading softly downward (a crescent hardly at all, so it shines on its back too). No seas or
+   craters: it's minimal on purpose. Up to half lit, the rest is 0 (just sky); between half and full it's a solid grey, so
+   the moon stays a circle. */
+function _sceneMoon(u, v, phase, lean) {
+  var z = Math.sqrt(Math.max(0, 1 - u * u - v * v)), a = 2 * Math.PI * phase, lit = 0.5 - 0.5 * Math.cos(a);
+  var facing = (u * Math.cos(lean) + v * Math.sin(lean)) * Math.sin(a) - z * Math.cos(a), rest = 0.50 * _sceneStep(0.52, 0.72, lit);
+  return (rest + (1 - rest) * _sceneStep(-0.02, 0.10, facing)) * (1.04 - (0.22 + 0.28 * lit) * _sceneStep(-0.75, 1.15, v) * (1 - 0.25 * Math.max(0, facing)));
 }
 
 /* Everything about the picture that holds still, worked out once for a size and a moment. */
@@ -94,9 +95,14 @@ function sceneMake(cols, rows, state) {
   var width = cols / rows, lake = Math.round(rows * SCENE_LAKE), px = 1 / rows, x, y, i;
   var stars = state.stars || 0, lift = state.lift || 0, warm = state.warmth || 0;
   var sun = state.sun && { x: state.sun.x * width, y: state.sun.y, r: SCENE_SUN_R };
-  var moon = state.moon && { x: state.moon.x * width, y: state.moon.y, r: SCENE_MOON_R, p: state.moon.phase };
-  if (moon && Math.abs(moon.p - 0.5) < 0.09) moon.p = 0.5; /* nearly full reads as an egg, so it's drawn full */
+  var moon = state.moon && { x: state.moon.x * width, y: state.moon.y, r: SCENE_MOON_R, p: state.moon.phase, lean: state.moon.lean || 0 };
   var full = moon ? 0.5 - 0.5 * Math.cos(2 * Math.PI * moon.p) : 0; /* how much of the moon is lit */
+  if (full < 0.015) { moon = null; full = 0; } /* a new moon can't be seen */
+  if (moon) {
+    if (Math.abs(moon.p - 0.5) < 0.09) { moon.p = 0.5; full = 1; } /* nearly full reads as an egg, so it's drawn full */
+    moon.p = Math.min(0.915, Math.max(0.085, moon.p)); /* a thinner crescent would break up into dashes */
+  }
+  var dark = stars * (1 - full); /* 1 on a moonless night: the Milky Way at its best */
   var light = sun && sun.y < 0.62 ? sun : moon;
   var L = new Float32Array(cols * rows), shine = new Float32Array(cols * lake), room = new Float32Array(cols * lake);
   var open = new Uint8Array(cols * lake), twinklers = []; /* open: sky, not mountain or moon */
@@ -138,13 +144,19 @@ function sceneMake(cols, rows, state) {
         v += (1 - foot) * snow * [0.34, 0.15, 0.05][near] * (0.42 + 0.9 * lift + 0.58 * full + 0.3 * warm);
       } else {
         v = 0.010 + (0.17 + 0.22 * lift + 0.12 * warm) * Math.pow(deep, 2.3) + 0.11 * lift + spill;
-        /* The Milky Way: a diagonal river of faint light with dark lanes. */
+        /* The Milky Way: a winding band from behind the mountains to the top right, a dark rift along its middle. A
+           bright moon washes it out. */
         if (stars > 0) {
-          var across = (X * 0.42 + Y * 0.9) - (0.42 * width * 0.74 + 0.16), river = Math.exp(-across * across / 0.028);
-          var dust = _sceneFbm(X * 4.2 + 5, Y * 4.2, 4), lanes = _sceneStep(0.40, 0.68, _sceneFbm(X * 7 + 30, Y * 7 + 4, 4));
-          v += stars * river * 0.17 * _sceneStep(0.28, 0.75, dust) * (0.35 + 0.65 * lanes);
+          var along = X * 0.906 - Y * 0.423, across = X * 0.423 + Y * 0.906 - (0.423 * width * 0.74 + 0.16);
+          across += (_sceneFbm(along * 1.6 + 40, 7.3, 3) - 0.5) * 0.22;
+          var river = Math.exp(-across * across / 0.024), heart = Math.exp(-across * across / 0.0045);
+          if (river > 0.02) {
+            var grain = _sceneStep(0.25, 0.80, _sceneFbm(X * 6 + 5, Y * 6, 4));
+            var rift = across + 0.012 + (_sceneFbm(along * 3.2 + 9, across * 5 + 2, 4) - 0.5) * 0.16;
+            v += stars * (0.25 + 0.75 * dark) * (0.20 * river + 0.18 * heart) * (0.35 + 1.1 * grain) * (1 - 0.8 * Math.exp(-rift * rift / 0.0011));
+          }
           /* Stars: many faint, few bright, thicker in the river; the brightest get a small cross. */
-          var seed = _sceneHash(x * 7 + 13 * y, y * 5 + (x >> 6)), many = 0.0032 + 0.006 * river, calm = md > 0.16 ? 1 : 0;
+          var seed = _sceneHash(x * 7 + 13 * y, y * 5 + (x >> 6)), many = 0.0032 + 0.006 * river + 0.009 * dark * (river + heart), calm = md > 0.16 ? 1 : 0;
           if (seed > 1 - many * 3 && _sceneHash(x + 3 * y, y + 101) < 0.42) if (calm) {
             twinklers.push({ at: y * cols + x, light: stars * (0.14 + 0.62 * Math.pow(_sceneHash(y, x + 60), 2.4)) * (1 - 0.7 * deep),
               pace: 0.7 + 1.1 * _sceneHash(x + 9, y + 31), start: 6.283 * _sceneHash(y + 5, x + 77), arm: 0 });
@@ -154,7 +166,7 @@ function sceneMake(cols, rows, state) {
         if (moon && md < moon.r + px) {
           edge = _sceneStep(moon.r + px * 0.6, moon.r - px * 0.6, md);
           /* Only the lit part shows; the rest is sky. By day it's a pale ghost. */
-          v = Math.max(v, edge * _sceneMoon((X - moon.x) / moon.r, (Y - moon.y) / moon.r, moon.p) * (0.52 + 0.48 * stars));
+          v = Math.max(v, edge * _sceneMoon((X - moon.x) / moon.r, (Y - moon.y) / moon.r, moon.p, moon.lean) * (0.52 + 0.48 * stars));
         }
         if (sun && sd < sun.r + px) v = Math.max(v, _sceneStep(sun.r + px * 0.6, sun.r - px * 0.6, sd));
         /* Room for clouds: none at the top or over the moon; they're lit by whatever is up. */

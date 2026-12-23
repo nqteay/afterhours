@@ -17,7 +17,7 @@ document.getElementById("out").textContent = c.toDataURL("image/png").split(",")
 JS
   echo '</script>'
 } > "$tmp/night.html"
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --user-data-dir="$tmp/profile" \
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --use-mock-keychain --disable-gpu --user-data-dir="$tmp/profile" \
   --dump-dom "file://$tmp/night.html" 2> /dev/null | python3 -c 'import base64, re, sys
 open(sys.argv[1], "wb").write(base64.b64decode(re.search(r"<pre id=\"out\">([^<]+)</pre>", sys.stdin.read()).group(1)))' "$root/src/static-night.png"
 echo "wrote src/static-night.png ($(stat -f %z "$root/src/static-night.png") bytes)"

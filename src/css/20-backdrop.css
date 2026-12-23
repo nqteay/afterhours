@@ -1,17 +1,22 @@
-/* The stage behind the panels: black with still pixel stars (pure CSS). The playing song's cover glows around the
-   cover itself, not over the whole window, from --nateay-cover, which theme.js sets. */
+/* The stage behind the panels: black, with a strip of still pixel stars behind the top bar (pure CSS; one star is one cell of
+   the sky). Only there: in the thin gaps between panels a lone star looks like a dead pixel. The first 96 cells stay
+   empty, because the window's buttons and the arrows sit there. The playing song's cover glows around the cover itself, not
+   over the whole window, from --nateay-cover, which theme.js sets. */
 html {
   background: #000 !important;
 }
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(21 * var(--nateay-cell));
   z-index: 0;
   pointer-events: none;
   opacity: var(--nateay-stars);
-  background-size: 640px 640px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Crect x='399' y='396' width='3' height='3' fill='%235a5a5a'/%3E%3Crect x='129' y='528' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='345' y='228' width='3' height='3' fill='%235a5a5a'/%3E%3Crect x='384' y='288' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='12' y='369' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='63' y='213' width='3' height='3' fill='%235a5a5a'/%3E%3Crect x='33' y='348' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='114' y='51' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='585' y='351' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='228' y='486' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='120' y='189' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='150' y='210' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='108' y='399' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='339' y='69' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='381' y='210' width='3' height='3' fill='%235a5a5a'/%3E%3Crect x='528' y='315' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='195' y='264' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='45' y='213' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='312' y='84' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='111' y='618' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='69' y='333' width='3' height='3' fill='%232c2c2c'/%3E%3Crect x='270' y='141' width='3' height='3' fill='%232c2c2c'/%3E%3C/svg%3E");
+  background-size: calc(1280 * var(--nateay-cell)) calc(21 * var(--nateay-cell));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 21' shape-rendering='crispEdges'%3E%3Cpath fill='%232c2c2c' d='M106 10h1v1h-1zM170 13h1v1h-1zM207 11h1v1h-1zM231 9h1v1h-1zM260 16h1v1h-1zM301 3h1v1h-1zM338 12h1v1h-1zM428 4h1v1h-1zM476 9h1v1h-1zM545 5h1v1h-1zM644 12h1v1h-1zM726 12h1v1h-1zM751 14h1v1h-1zM772 9h1v1h-1zM803 3h1v1h-1zM914 5h1v1h-1zM1072 10h1v1h-1zM1119 14h1v1h-1zM1177 7h1v1h-1z'/%3E%3Cpath fill='%233c3c3c' d='M115 16h1v1h-1zM129 12h1v1h-1zM181 6h1v1h-1zM191 15h1v1h-1zM221 4h1v1h-1zM458 8h1v1h-1zM499 6h1v1h-1zM577 2h1v1h-1zM759 4h1v1h-1zM834 9h1v1h-1zM871 6h1v1h-1zM897 7h1v1h-1zM959 11h1v1h-1zM976 4h1v1h-1zM996 13h1v1h-1zM1007 5h1v1h-1zM1050 11h1v1h-1zM1063 16h1v1h-1zM1083 5h1v1h-1zM1166 11h1v1h-1zM1185 14h1v1h-1zM1246 4h1v1h-1zM1254 13h1v1h-1zM1268 8h1v1h-1z'/%3E%3Cpath fill='%235a5a5a' d='M273 2h1v1h-1zM292 6h1v1h-1zM312 7h1v1h-1zM352 9h1v1h-1zM386 10h1v1h-1zM466 15h1v1h-1zM512 14h1v1h-1zM528 11h1v1h-1zM624 5h1v1h-1zM687 3h1v1h-1zM737 3h1v1h-1zM780 14h1v1h-1zM855 12h1v1h-1zM886 2h1v1h-1zM906 16h1v1h-1zM1038 14h1v1h-1zM1238 8h1v1h-1z'/%3E%3Cpath fill='%238a8a8a' d='M137 2h1v1h-1zM373 14h1v1h-1zM605 15h1v1h-1zM708 9h1v1h-1zM811 16h1v1h-1z'/%3E%3C/svg%3E");
 }
 
 /* The song glow: the cover, blurred and a little bigger, behind the cover in the Now Playing panel and (smaller) in the
@@ -30,7 +35,14 @@ html[data-nateay-cover="on"] [data-testid="now-playing-widget-v2"]:has(> [data-t
   border-radius: 12px;
   background: var(--nateay-cover) center / cover no-repeat;
   opacity: var(--nateay-glow);
+  transition: background-image 1.2s ease; /* a new song's glow fades in over the last one's */
   pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-nateay-cover="on"] div:has(> [data-testid="cover-art-slot"])::before,
+  html[data-nateay-cover="on"] [data-testid="now-playing-widget-v2"]:has(> [data-testid="cover-art-container"] img)::before {
+    transition: none;
+  }
 }
 html[data-nateay-cover="on"] div:has(> [data-testid="cover-art-slot"])::before {
   inset: 0;
@@ -46,9 +58,15 @@ html[data-nateay-cover="on"] [data-testid="now-playing-widget-v2"]:has(> [data-t
   filter: blur(12px) saturate(1.6);
   transform: scale(1.3);
 }
-/* The player bar's glass keeps the little cover's glow inside it. */
+/* The little cover's glow stays inside the player bar: it's cut off 8 px around the song, which is where the bar ends. The bar
+   itself only rounds off what Spotify lays along its bottom ("Listening on ..."); pop-ups that open upward from it stay whole. */
+[data-testid="now-playing-widget-v2"]:has(> [data-testid="cover-art-container"] img) {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  border-radius: 4px;
+}
 [data-testid="now-playing-bar"] {
-  overflow: clip !important;
+  clip-path: inset(-100vh 0 0 round 12px);
 }
 
 /* Spotify's own black layers turn clear, so the stage shows through the glass. */
@@ -71,8 +89,22 @@ html[data-nateay-cover="on"] [data-testid="now-playing-widget-v2"]:has(> [data-t
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
   border-radius: 12px !important;
 }
+/* Spotify fills the library and the side panel with black boxes whose corners are squarer than the panel's, which broke the
+   hairline off at each corner. They keep the black (the library covers the page when it's expanded) and get the panel's
+   shape; the library's gets the top light too, since it lies over the panel's own. */
+.main-yourLibraryX-entryPoints,
+.Root__right-sidebar-peekContent {
+  border-radius: 11.5px !important;
+}
+.main-yourLibraryX-entryPoints {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.main-yourLibraryX-libraryContainer {
+  background-color: transparent !important;
+}
 
-/* Home's sky banner, drawn by theme.js: the canvas has one pixel per 4 px cell, scaled up crisp. */
+/* Home's sky banner, drawn by theme.js: the canvas has one pixel per cell, scaled up crisp. theme.js then gives it its exact
+   size; 100% is only for while the window is being resized. */
 .nateay-sky {
   position: relative;
   height: 176px;
@@ -83,7 +115,9 @@ html[data-nateay-cover="on"] [data-testid="now-playing-widget-v2"]:has(> [data-t
   background: #000;
 }
 .nateay-sky canvas {
-  display: block;
+  position: absolute; /* out of the layout: it's a touch bigger than its box, and must never push the box wider */
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
@@ -93,7 +127,7 @@ html[data-nateay-cover="on"] [data-testid="now-playing-widget-v2"]:has(> [data-t
   left: 24px;
   top: 24px;
   font-family: "Nateay LED", "Nateay Mono", Menlo, monospace;
-  font-size: 40px;
+  font-size: var(--nateay-led-40);
   line-height: 1;
   color: #f4f4f4;
   text-transform: uppercase;
@@ -115,7 +149,7 @@ html:not([data-nateay-phase]) [data-testid="home-page"]::before {
   background: #000 var(--nateay-night) center / cover no-repeat;
   image-rendering: pixelated;
   font-family: "Nateay LED", "Nateay Mono", Menlo, monospace;
-  font-size: 40px;
+  font-size: var(--nateay-led-40);
   line-height: 1;
   color: #f4f4f4;
 }

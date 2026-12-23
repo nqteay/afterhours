@@ -3,7 +3,7 @@
 # Run by the LaunchAgent com.nateay.spotify-theme: when Spotify's app folder changes, and every 10 minutes.
 # tools/install.sh copies it to ~/.config/spicetify/nateay/, because macOS doesn't let background jobs read ~/Downloads.
 #
-#   1. Spotify still themed?            -> nothing to do.
+#   1. Spotify still themed?            -> nothing to do. Never themed yet, or somebody is running Spicetify? -> hands off.
 #   2. Spotify open?                    -> wait (try again later); never restart it mid-song.
 #   3. Already failed on this version?  -> don't keep retrying.
 #   4. Otherwise re-apply with Spicetify, without opening Spotify. If that fails, remember the version, log it and post
@@ -24,6 +24,12 @@ log() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG"; }
 
 [ -d "$APPS" ] || exit 0
 if [ -f "$APPS/xpui/user.css" ] && [ ! -e "$APPS/xpui.spa" ]; then
+  touch "$STATE_DIR/.was-themed"
+  exit 0
+fi
+[ -e "$STATE_DIR/.was-themed" ] || exit 0  # it was never on here: the first time is the person's own
+if "$PGREP" -x spicetify > /dev/null 2>&1; then
+  log "Spicetify is already at work; leaving it alone"
   exit 0
 fi
 if "$PGREP" -x Spotify > /dev/null 2>&1; then
@@ -42,5 +48,7 @@ if yes | "$SPICETIFY" -n backup apply >> "$LOG" 2>&1; then
 fi
 printf '%s\n' "$version" > "$STATE"
 log "re-applying failed for Spotify $version (see above); won't retry until Spotify changes version"
-"$NOTIFY" -e 'display notification "Spotify updated: the Afterhours theme is off until it'"'"'s re-applied. Run spicetify backup apply." with title "Afterhours"' > /dev/null 2>&1 || true
+command=$SPICETIFY
+case "$command" in "$HOME"/*) command="~${command#"$HOME"}" ;; esac
+"$NOTIFY" -e "display notification \"Spotify updated: the Afterhours theme is off until it's re-applied. Run $command backup apply.\" with title \"Afterhours\"" > /dev/null 2>&1 || true
 exit 0

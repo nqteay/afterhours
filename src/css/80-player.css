@@ -1,5 +1,5 @@
 /* Player bar: Tab's glass strip. On the left the song in white over the artist in grey, in the middle Tab's white rounded
-   play tile, and Tab's sliders: a grey track, a white fill, an always-visible white knob. */
+   play tile, and Tab's sliders: a grey track, a white fill, a white knob. */
 [data-testid="now-playing-widget-v2"] [data-testid="context-item-link"],
 [data-testid="now-playing-widget-v2"] [data-testid="context-item-link"] * {
   color: #f4f4f4 !important;
@@ -44,16 +44,18 @@
   color: #c4c4c4;
 }
 
-/* Sliders: progress and volume. */
-[data-testid="progress-bar"] .x-progressBar-progressBarBg > div {
+/* Sliders: progress and volume. On the grey track lie a lighter grey up to the mouse (Spotify shows it only while the mouse is
+   there) and, in white, where the song is; then the knob, which Spotify shows with the mouse too. */
+[data-testid="progress-bar"] .x-progressBar-progressBarBg > div:first-child {
   background-color: rgba(255, 255, 255, .16) !important;
 }
-[data-testid="progress-bar"] .x-progressBar-progressFillColor,
-[data-testid="progress-bar"]:hover .x-progressBar-progressFillColor {
+[data-testid="progress-bar"] .x-progressBar-progressFillColor {
+  background-color: rgba(255, 255, 255, .28) !important;
+}
+[data-testid="progress-bar"] .x-progressBar-fillColor {
   background-color: #f4f4f4 !important;
 }
 [data-testid="progress-bar-handle"] {
-  opacity: 1 !important;
   width: 11px !important;
   height: 11px !important;
   background-color: #f4f4f4 !important;

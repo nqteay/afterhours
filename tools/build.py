@@ -4,9 +4,9 @@
     python3 tools/build.py      writes theme/color.ini, theme/user.css and theme/theme.js
 
 user.css starts with the two fonts as data URLs (the LED font from src/fonts, and the Mac's own SF Mono), then every
-src/css file in name order. theme.js is one function holding the LED glyphs, src/js/places.js, src/js/sky.js, src/js/scene.js and src/js/runtime.js.
-theme/ is git-ignored: it holds a copy of Apple's SF Mono, which must never be committed. When Spicetify's copy
-of the theme (~/.config/spicetify/Themes/Afterhours) exists, the build refreshes it too.
+src/css file in name order. theme.js is one function holding places.js, sky.js, scene.js, lyrics.js, menus.js and runtime.js from src/js.
+theme/ is git-ignored: it holds a copy of Apple's SF Mono, which must never be committed. When Spicetify's copy of the theme
+(~/.config/spicetify/Themes/Afterhours) exists, the build refreshes it too.
 """
 import base64
 import glob
@@ -47,8 +47,8 @@ def build(project, out="theme"):
     for path in sorted(glob.glob(os.path.join(src, "css", "*.css"))):
         css.append("/* == %s == */\n%s" % (os.path.basename(path), read(path)))
 
-    js = ["(function(){\n", "const NATEAY_GLYPHS = %s;\n" % read(os.path.join(src, "led-glyphs.json")).strip()]
-    for name in ("places.js", "sky.js", "scene.js", "runtime.js"):
+    js = ["(function(){\n"]
+    for name in ("places.js", "sky.js", "scene.js", "lyrics.js", "menus.js", "runtime.js"):
         js.append("%s\n" % read(os.path.join(src, "js", name)))
     js.append("})();\n")
 

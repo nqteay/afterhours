@@ -2,7 +2,8 @@
 :root {
   --nateay-glass: .45;       /* how dark the glass panels are: 0 = clear, 1 = solid black */
   --nateay-glow: .6;         /* how strongly the playing song's cover glows around it: 0 = no glow, 1 = full */
-  --nateay-stars: 1;         /* 1 = still pixel stars behind everything, 0 = none */
+  --nateay-stars: 1;         /* 1 = still pixel stars behind the top bar, 0 = none */
   --nateay-motion: 1;        /* 1 = the sky moves gently (stars, clouds, water), 0 = it stands still */
+  --nateay-words: 1;         /* 1 = lyrics light up word by word as they're sung, 0 = the whole line at once */
   --nateay-grey-covers: 0;   /* 1 = grey covers that turn to colour on hover */
 }

@@ -41,7 +41,7 @@
 }
 
 /* A sub-menu sits in a pop-up of its own: that one is the box, and looks like any other menu. */
-[class*="-popover"]:not([class*="popover__"]):not([class*="popover-trigger"]):not([class*="popover-navigation"]):has(> [role="menu"][class*="-menu"]) {
+[class*="-popover"]:not([class*="popover__"]):not([class*="popover-trigger"]):not([class*="popover-navigation"]):has(> [role="menu"]) {
   background-color: rgba(10, 10, 10, .6) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
   backdrop-filter: blur(24px) saturate(1.2);

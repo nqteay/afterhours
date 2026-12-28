@@ -40,10 +40,10 @@
 }
 
 /* The playlist that's playing: white bold title, a 6% white wash and Tab's 2 px white bar. */
-.Root__nav-bar [role="row"]:has([class*="legacy-list-row-title"][class*="text-bright-accent"]) [class*="legacy-box--interactive"] {
+.Root__nav-bar [role="row"]:has([data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent) [class*="legacy-box--interactive"] {
   background-color: rgba(255, 255, 255, .06) !important;
 }
-.Root__nav-bar [role="row"]:has([class*="legacy-list-row-title"][class*="text-bright-accent"]) [class*="legacy-box--interactive"]::before {
+.Root__nav-bar [role="row"]:has([data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent) [class*="legacy-box--interactive"]::before {
   content: "";
   position: absolute;
   left: 0;

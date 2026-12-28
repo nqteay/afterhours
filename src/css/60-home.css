@@ -56,7 +56,7 @@ div:empty[style^="background-color"]:has(~ [data-testid="home-page"]) {
   padding-top: 0 !important;
 }
 /* No outline around the filters here: on the sky, its short sides showed up as stray lines. */
-.search-searchCategory-categoryGrid:has([class*="legacy-chip__inner"]) {
+.search-searchCategory-categoryGrid:has([data-encore-id="chip"]) {
   border: 0 !important;
 }
 

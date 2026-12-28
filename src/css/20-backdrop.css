@@ -77,14 +77,14 @@ html[data-nateay-cover="on"] [data-testid="now-playing-widget-v2"]:has(> [data-t
   background-color: transparent !important;
 }
 
-/* Glass panels, like Tab's switcher: dark glass with a hairline edge and a faint top light. */
+/* Glass panels, like Tab's switcher: dark glass with a hairline edge and a faint top light. No blur: there's nothing but black behind them,
+   and with it the graphics chip blurred the player bar anew at every step of the progress bar, 15 to 30% of a core for as long as music
+   played, on every page. */
 .Root__nav-bar,
 .Root__main-view,
 .Root__right-sidebar-peek,
 [data-testid="now-playing-bar"] {
   background-color: rgba(0, 0, 0, var(--nateay-glass)) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(1.15);
-  backdrop-filter: blur(30px) saturate(1.15);
   border: 0.5px solid rgba(255, 255, 255, .09);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
   border-radius: 12px !important;

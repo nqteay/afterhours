@@ -205,6 +205,13 @@ textarea,
   --background-color: #0b0b0b !important;
 }
 
+/* Spotify keeps every button on a layer of its own for the graphics chip, even those that only show under the mouse: 250 of the 330 layers
+   of a playlist's page. The browser goes through all of them for every picture it draws of the page, however little has changed. So they
+   only get theirs when the mouse is on them, which is when they move. */
+:is([data-encore-id="buttonTertiary"], [data-encore-id="buttonPrimary"], [data-encore-id="buttonSecondary"]):not(:hover) {
+  will-change: auto;
+}
+
 /* Little tags with words in them ("Beta", and the musical keys of a mixed playlist, each in a colour of its own): one quiet
    grey, like the "E" of explicit songs. */
 [data-encore-id="tag"] {
@@ -225,7 +232,7 @@ label:focus-within {
 }
 
 /* Filter chips become Tab's segmented control: one hairline box, mono capitals, the chosen one white. */
-:is([role="listbox"], .search-searchCategory-categoryGrid):has([class*="legacy-chip__inner"]) {
+:is([role="listbox"], .search-searchCategory-categoryGrid):has([data-encore-id="chip"]) {
   border: 0.5px solid #2a2a2a;
   border-radius: 8px;
   padding: 2px;

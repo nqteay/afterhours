@@ -8,12 +8,14 @@
 - skies.png: the same place at sunrise, noon, sunset and night.
 - moons.png: the moon through a month.
 - lyrics.gif: the LED lyrics board, lighting up as it's sung (made-up lyrics).
-- sings.gif: the full-screen lyrics when the mouse rests: the sky, and the line being sung on a sign under the lake.
+- sings.gif: the full-screen lyrics: the song's cover over the lake, and beside it the line being sung and the next one, mirrored in the water.
+- fullscreen.png: the full screen's artwork mode, as the built theme shows it in Google Chrome (run tools/build.py first).
 
-The pictures are computed by macOS's JavaScriptCore (osascript); the GIF and PNG files are written here. Standard library
-only.
+The songs, the words and the covers are made up. The pictures are computed by macOS's JavaScriptCore (osascript); the GIF and PNG
+files are written here. Standard library only.
 """
 import json
+import multiprocessing
 import os
 import struct
 import subprocess
@@ -75,34 +77,38 @@ def lzw(pixels, bits):
     return bytes(out)
 
 
-def write_gif(name, frames, cols, rows, scale, palette, delays):
-    """`frames` are bytes of palette numbers, `delays` their hundredths of a second. Only changed pixels are stored."""
-    bits, same = 5, 31
+def gif_frame(job):
+    """One frame of a GIF: only the box around what has changed since the last one, and in it only what has."""
+    frame, before, cols, rows, scale, delay, bits = job
+    same, top, bottom, left, right = (1 << bits) - 1, 0, rows, 0, cols
+    grid = [frame[y * cols:(y + 1) * cols] for y in range(rows)]
+    if before is not None:
+        last = [before[y * cols:(y + 1) * cols] for y in range(rows)]
+        changed = [y for y in range(rows) if grid[y] != last[y]] or [0]
+        top, bottom = changed[0], changed[-1] + 1
+        columns = [x for x in range(cols) if any(grid[y][x] != last[y][x] for y in changed)] or [0]
+        left, right = columns[0], columns[-1] + 1
+    lines = []
+    for y in range(top, bottom):
+        row = grid[y][left:right]
+        if before is not None:
+            row = bytes(same if a == b else a for a, b in zip(row, last[y][left:right]))
+        lines.append(b"".join(bytes([p]) * scale for p in row) * scale)
+    data = lzw(b"".join(lines), bits)
+    out = [b"\x21\xf9\x04" + struct.pack("<BHB", 0x05, delay, same) + b"\0",
+           b"\x2c" + struct.pack("<HHHHB", left * scale, top * scale, (right - left) * scale, (bottom - top) * scale, 0) + bytes([bits])]
+    out.extend(bytes([len(data[i:i + 255])]) + data[i:i + 255] for i in range(0, len(data), 255))
+    return b"".join(out) + b"\0"
+
+
+def write_gif(name, frames, cols, rows, scale, palette, delays, bits=5):
+    """`frames` are bytes of palette numbers, `delays` their hundredths of a second. The last of the palette's 2 ** `bits` places stands
+    for "unchanged"."""
     colours = b"".join(bytes(palette[i]) if i < len(palette) else b"\0\0\0" for i in range(1 << bits))
-    width, height = cols * scale, rows * scale
-    gif = [b"GIF89a", struct.pack("<HHBBB", width, height, 0x80 | 0x70 | (bits - 1), 0, 0), colours, b"\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0"]
-    last = None
-    for frame, delay in zip(frames, delays):
-        grid = [frame[y * cols:(y + 1) * cols] for y in range(rows)]
-        top, bottom, left, right = 0, rows, 0, cols
-        if last is not None:  # just the box around what changed, and in it only what changed
-            changed = [y for y in range(rows) if grid[y] != last[y]] or [0]
-            top, bottom = changed[0], changed[-1] + 1
-            columns = [x for x in range(cols) if any(grid[y][x] != last[y][x] for y in changed)] or [0]
-            left, right = columns[0], columns[-1] + 1
-        lines = []
-        for y in range(top, bottom):
-            row = grid[y][left:right]
-            if last is not None:
-                row = bytes(same if a == b else a for a, b in zip(row, last[y][left:right]))
-            lines.append(b"".join(bytes([p]) * scale for p in row) * scale)
-        last = grid
-        data = lzw(b"".join(lines), bits)
-        gif.append(b"\x21\xf9\x04" + struct.pack("<BHB", 0x05, delay, same) + b"\0")
-        gif.append(b"\x2c" + struct.pack("<HHHHB", left * scale, top * scale, (right - left) * scale, (bottom - top) * scale, 0) + bytes([bits]))
-        gif.extend(bytes([len(data[i:i + 255])]) + data[i:i + 255] for i in range(0, len(data), 255))
-        gif.append(b"\0")
-    save(name, b"".join(gif) + b"\x3b")
+    head = [b"GIF89a", struct.pack("<HHBBB", cols * scale, rows * scale, 0x80 | 0x70 | (bits - 1), 0, 0), colours, b"\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0"]
+    with multiprocessing.Pool() as pool:
+        packed = pool.map(gif_frame, [(frame, before, cols, rows, scale, delay, bits) for frame, before, delay in zip(frames, [None] + frames[:-1], delays)])
+    save(name, b"".join(head + packed) + b"\x3b")
 
 
 def write_png(name, pixels, cols, rows, scale):
@@ -292,46 +298,165 @@ def lyrics():
     write_gif("lyrics.gif", frames, across * pitch, down * pitch, 2, [(round(i * 244 / STEPS),) * 3 for i in range(STEPS + 1)], [100 // fps] * len(frames))
 
 
+# A made-up cover: a paper boat on the bay at dusk.
+DUSK = [(36, 22, 58), (122, 46, 77), (255, 154, 90), (255, 226, 176), (26, 14, 38), (246, 241, 232), (214, 190, 178)]
+
+
+def paper_boat(size):
+    """The cover as rows of numbers into DUSK, `size` pixels square."""
+    rows, unit = [], size / 110
+    for py in range(size):
+        row = []
+        for px in range(size):
+            x, y = (px + 0.5) / unit, (py + 0.5) / unit
+            band = y / 26 + ((px + py) % 2) * 0.45 * (abs((y % 26) - 13) > 7)  # the sky's three colours, dithered where they meet
+            c = min(2, int(band)) if y < 70 else 4
+            if (x - 55) ** 2 + (y - 60) ** 2 < 17 ** 2 and y < 70:
+                c = 3
+            if y >= 70 and int(y - 70) % 5 == 2 and abs(x - 55) < 21 - (y - 70) * 0.35 + 6 * ((int(y) * 7) % 3 - 1):
+                c = 2 if y < 88 else 1
+            if 78 <= y <= 93 and 27 + (y - 78) * 0.95 <= x <= 83 - (y - 78) * 0.95:  # the hull
+                c = 5 if x < 55 + (y - 78) * 0.2 else 6
+            if 50 <= y < 79 and abs(x - 55) <= (y - 50) * 0.5:  # the sail
+                c = 5 if x < 55 else 6
+            row.append(c)
+        rows.append(row)
+    return rows
+
+
 def sings():
-    song = [(0.3, 1.9, "PAPER BOATS ON THE BAY"), (2.6, 1.9, "COUNT THE LIGHTS AGAIN"), (4.9, 1.6, "NOBODY HOME YET"), (6.9, 1.8, "LEAVE THE RADIO ON"), (9.0, 1, "PAPER BOATS ON THE BAY")]
-    cols, rows, pitch, fps, seconds = 480, 204, 3, 10, 9
-    times = [i / fps for i in range(seconds * fps)]
-    # fourteen greys for the sky, in the sunset's colours, and the sign's own after them
+    """The big view in lyrics mode, as runtime.js lays it out, at sunset: what's drawn in the sky's own cells comes from scene.js."""
+    song = [(0.5, 1.7, "PAPER BOATS ON THE BAY"), (2.8, 1.7, "COUNT THE LIGHTS AGAIN"), (5.1, 1.4, "NOBODY HOME YET"), (7.1, 1.6, "LEAVE THE RADIO ON")]
+    cols, rows, unit, fps, seconds, early, step, drift = 480, 270, 216, 12.5, 9, 0.3, 0.48, 0.85
+    times = [i / fps for i in range(int(seconds * fps))]
+    size = 117  # the cover, in cells: sceneStand's answer, which is checked below
+    left, floor, roof = 2 * (29 + size + 12), 2 * (39 + size), 2 * 39  # in the picture's pixels, two to a cell
+    line_y, next_y = floor - 21 - 17 - 28, floor - 21
+    frames, lit = [], lit_letters(song, times)
+    out = lambda x: 1 - (1 - max(0, min(1, x))) ** 3
+    for t, letters in zip(times, lit):  # every text at that moment: words, left, top, dot, how bright (lit, to come), letters lit
+        now = max([i for i, line in enumerate(song) if line[0] - early <= t] or [len(song) - 1])
+        since = (t - song[now][0] + early) % seconds
+        up, away = out(since / step), since / drift
+        words = [("NIGHT DRIVE", left, roof, 3, 244, 244, 99), ("MARA VALE", left, roof + 35, 2, 200, 200, 99)]
+        if away < 1:
+            words.append((song[now - 1][2], left, line_y - round(45 * out(since / step) + 8 * away), 4, 244 * (1 - away), 0, 99))
+        words.append((song[now][2], left, line_y + (next_y - line_y) * (1 - up), 3 + up, 244, 176, letters[now]))
+        rise = out((since - 0.14) / 0.6)
+        words.append((song[(now + 1) % len(song)][2], left, next_y + 15 * (1 - rise), 3, 190 * rise, 0, 99))
+        frames.append([w for w in words if w[4] > 24])
+    art = paper_boat(size)
+    # fourteen greys for the sky, in the sunset's colours; for each of the cover's colours the same greys tinted, for its reflection
     sky = javascript("""
-var state = { sun: { x: 0.7, y: 0.52 }, moon: null, stars: 0, lift: 0.4, warmth: 1 }, scene = sceneMake(%d, %d, state), out = [];
-for (var f = 0; f < %d; f++) {
-  var grid = sceneFrame(scene, 40 + f / %d), line = "";
-  for (var i = 0; i < grid.length; i++) line += String.fromCharCode(65 + Math.round(grid[i] / 255 * 13));
+var glyphs = %s, state = { sun: { x: 0.78, y: 0.55 }, moon: null, stars: 0, lift: 0.4, warmth: 1 }, scene = sceneMake(%d, %d, state, %d), out = [];
+var colours = %s, art = "%s", picture = sceneStand(scene.cols, scene.unit, 1), place = sceneWords(scene.cols, picture), pixels = [], frames = %s;
+var letters = { x: place.x, y: place.roof - 6, wide: place.wide, high: scene.lake - place.roof + 6, light: null, hue: null };
+for (var p = 0; p < art.length; p++) pixels.push.apply(pixels, colours[+art[p]].concat(255));
+if (picture.wide * picture.high !== art.length) throw new Error("the cover should be " + picture.wide + " cells wide");
+sceneSee(picture, pixels);
+scene.things = [picture, letters];
+frames.forEach(function (words, f) {
+  var ink = new Float32Array(letters.wide * letters.high * 4), quiet = [];
+  words.forEach(function (word) { /* the letters as the lake sees them */
+    var text = word[0], dot = word[3], x = 0;
+    if (word[4] > 100) quiet.push([word[1] / 2, word[2] / 2, (word[1] + text.length * 6 * dot) / 2, (word[2] + 7 * dot) / 2].concat(dot < 3 || word[2] < 120 ? [0.4, 0.05] : []));
+    text.split("").forEach(function (letter, n) {
+      var bits = glyphs[letter].split("/"), strong = 255 * (n < word[6] ? word[4] / 244 : 0.42);
+      bits.forEach(function (row, r) { row.split("").forEach(function (bit, c) {
+        if (bit !== "1") return;
+        for (var py = 0; py < dot; py++) for (var px = 0; px < dot; px++) {
+          var cx = ((word[1] + (x + c) * dot + px) >> 1) - letters.x, cy = ((word[2] + r * dot + py) >> 1) - letters.y;
+          if (cx >= 0 && cx < letters.wide && cy >= 0 && cy < letters.high) ink[(cy * letters.wide + cx) * 4 + 3] += strong * 0.7 / 4;
+        }
+      }); });
+      x += bits[0].length + 1;
+    });
+  });
+  sceneSpell(letters, ink);
+  sceneHush(scene, quiet, !f);
+  var grid = sceneFrame(scene, 160 + f / %s), line = ""; /* no cloud on the sun */
+  for (var i = 0; i < grid.length; i++) line += String.fromCharCode(200 + Math.round(grid[i] / 255 * 13) + (scene.tint[i] ? 14 + 14 * art[(scene.tint[i] & 0xffffff) - 1] : 0));
   out.push(line);
-}
+});
 var paint = [];
-for (var g = 0; g < 14; g++) paint.push(skyColor(Math.round(g / 13 * 255), 1));
-JSON.stringify(paint) + "\\n" + out.join("\\n");""" % (cols, rows, len(times), fps)).split("\n")
-    greys = [3, 6, 9, 12, 16, 20, 26, 34, 44, 60, 78, 104, 122, 138, 200, 244]
-    palette = [tuple(c) for c in json.loads(sky[0])] + [(g, g, g) for g in greys]
-    nearest = [0 if v < 2 else 14 + min(range(len(greys)), key=lambda i: abs(greys[i] - v)) for v in range(256)]
-    across, down, frames = cols // pitch, 34, []
-    for t, picture, lit in zip(times, sky[1:], lit_letters(song, times)):
-        now = max([i for i, line in enumerate(song) if line[0] <= t] or [0])
-        board = [[20] * across for _ in range(down)]
-        words_on(board, song[now][2], 12, 5, lambda n: 244 if n < lit[now] else 138)
-        words_on(board, song[now + 1][2], 12, 21, lambda n: 104)
-        fade = [min(1, (y + 0.5) / 4, (down - y - 0.5) / 4) for y in range(down)]
-        board = [[round(v * fade[y] * min(1, (x + 1) / 14, (across - x) / 40)) for x, v in enumerate(row)] for y, row in enumerate(board)]
-        cells = []
-        for row in board:
-            line = b"".join(bytes([nearest[v]]) * (pitch - 1) + b"\0" for v in row)
-            cells += [line] * (pitch - 1) + [bytes(len(line))]
-        lake = bytearray(ord(c) - 65 for c in picture)
-        for y in range(rows - 16, rows):  # the water melts into the black above the sign
-            for x in range(cols):
-                lake[y * cols + x] = int(lake[y * cols + x] * (rows - y) / 17)
-        frames.append(bytes(lake) + b"".join(cells))
-    frames = frames[14:] + frames[:14]  # the same here
-    write_gif("sings.gif", frames, cols, rows + down * pitch, 2, palette, [100 // fps] * len(frames))
+for (var c = -1; c < colours.length; c++) for (var g = 0; g < 14; g++) {
+  var grey = Math.round(g / 13 * 255), most = c < 0 ? 0 : Math.max.apply(null, colours[c]);
+  paint.push(c < 0 ? skyColor(grey, 1) : colours[c].map(function (v) { return Math.round(grey * v / most); }));
+}
+JSON.stringify([paint, picture.x, picture.y, place.x]) + "\\n" + out.join("\\n");""" % (json.dumps({k: GLYPHS[k] for k in GLYPHS if k == " " or k.isalpha() and k.isascii()}), cols, rows, unit, json.dumps(DUSK),
+        "".join(str(c) for row in art for c in row), json.dumps(frames), fps)).split("\n")
+    paint, x0, y0, column = json.loads(sky[0])
+    assert [x0, y0, 2 * column] == [29, 39, left], "the cover or the words stand somewhere else now: %s" % sky[0][-20:]
+    greys = [60, 78, 96, 114, 132, 150, 163, 176, 190, 200, 212, 224, 234, 244]
+    palette = [tuple(c) for c in paint] + DUSK + [(g, g, g) for g in greys]
+    first = len(paint) + len(DUSK)
+    with multiprocessing.Pool() as pool:
+        frames = pool.map(sung_frame, [(picture, words, art, len(paint), greys, first, x0, y0, cols, rows) for picture, words in zip(sky[1:], frames)])
+    frames = frames[16:] + frames[:16]  # whoever has motion switched off sees only the first one, so it's in the middle of a line
+    write_gif("sings.gif", frames, cols * 2, rows * 2, 1, palette, [round(100 / fps)] * len(frames), bits=8)
 
 
-PICTURES = {"hero": hero, "skies": skies, "moons": moons, "lyrics": lyrics, "sings": sings}
+def sung_frame(job):
+    """One picture of it: the sky's cells, two pixels wide, the cover, and the words in LED dots, with a little light around the lit ones."""
+    picture, words, art, covers, greys, first, x0, y0, cols, rows = job
+    lake, wide = bytearray(ord(c) - 200 for c in picture), cols * 2
+    last = len(art) - 1
+    for y, row in enumerate(art):
+        for x, c in enumerate(row):
+            if min(x, last - x) + min(y, last - y) > 2:  # round corners
+                lake[(y0 + y) * cols + x0 + x] = covers + c
+    out = bytearray()
+    for y in range(rows):
+        line = bytes(v for p in lake[y * cols:(y + 1) * cols] for v in (p, p))
+        out += line + line
+    for text, left, top, dot, bright, later, lit in words:
+        spots, size = [], max(2, round(dot * 0.78))
+        for r, row in enumerate(led(text)):
+            for c, bit in enumerate(row):
+                if bit == "1":
+                    spots.append((round(left + c * dot), round(top + r * dot), bright if c // 6 < lit else later))
+        for reach, more in ((5, 1), (3, 2)):  # the glow: the sky's own next shades, around the lit letters
+            glow = {(x + dx, y + dy) for x, y, v in spots if v > 225 for dx in range(-reach, size + reach) for dy in range(-reach, size + reach)
+                    if max(0, -dx, dx - size + 1) ** 2 + max(0, -dy, dy - size + 1) ** 2 <= reach * reach}
+            for x, y in glow:
+                if out[y * wide + x] < 14:
+                    out[y * wide + x] = min(9, out[y * wide + x] + more) if out[y * wide + x] < 9 else out[y * wide + x]
+        for x, y, v in spots:
+            shade = first + min(range(len(greys)), key=lambda i: abs(greys[i] - v))
+            for dy in range(size):
+                out[(y + dy) * wide + x:(y + dy) * wide + x + size] = bytes([shade]) * size
+    return bytes(out)
+
+
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+PAGE = """<!DOCTYPE html><html class="encore-dark-theme"><head><meta charset="utf-8"><link rel="stylesheet" href="%(theme)s/user.css"><style>body { margin: 0; overflow: hidden }</style></head>
+<body><div class="Root__top-container" style="position: relative; height: 100vh"><div style="position: absolute; inset: 8px; overflow: hidden"><div data-overlayscrollbars-viewport style="height: 100%%; overflow: hidden">
+<div class="_globalTranslateSubtitlesForBelowFoldCards" style="height: 100%%"><div><img src="%(cover)s"></div></div></div></div>
+<div data-testid="now-playing-widget-v2" style="position: absolute; left: -999px; width: 300px"><img src="%(cover)s" width="64"><a data-testid="context-item-link">Night drive</a><span data-testid="now-playing-widget-v2-byline">Mara Vale</span></div></div>
+<script>window.NATEAY_DEBUG_TIME = new Date(2026, 11, 13, 19, 40).getTime();</script><script src="%(theme)s/theme.js"></script></body></html>"""
+NIGHT_DRIVE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1400"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#160b2e"/><stop offset=".5" stop-color="#7a2e4d"/><stop offset=".7" stop-color="#ff9a5a"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop offset="0" stop-color="#3a1c3f"/><stop offset="1" stop-color="#0d0616"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="58" r="17" fill="#ffe2b0"/>
+<path d="M0 70L16 54 27 64 40 50 52 66 66 56 80 66 100 52V100H0z" fill="#2a1533"/><path d="M0 74H100V100H0z" fill="#120818"/><path d="M48.6 74h2.8L74 100H26z" fill="url(#r)"/>
+<path d="M49.8 75.500h.4l.2 3h-.8zM49.600 81h.8l.5 4.500h-1.800zM49.200 89h1.600l1 8h-3.600z" fill="#ffe2b0"/></svg>"""
+
+
+def fullscreen():
+    from urllib.parse import quote
+    with tempfile.TemporaryDirectory() as tmp:
+        page = os.path.join(tmp, "page.html")
+        with open(os.path.join(tmp, "view.html"), "w", encoding="utf-8") as f:
+            f.write(PAGE % {"theme": "file://" + quote(os.path.join(ROOT, "theme")), "cover": "data:image/svg+xml," + quote(NIGHT_DRIVE)})
+        with open(page, "w", encoding="utf-8") as f:  # a frame of a fixed size: headless Chrome changes the window's at the moment it takes the picture
+            f.write('<!DOCTYPE html><style>body { margin: 0; overflow: hidden }</style><iframe src="view.html" width="1440" height="900" style="border: 0; display: block"></iframe>')
+        os.makedirs(OUT, exist_ok=True)
+        # with reduced motion everything is in its place at once; a crescent moon and the Milky Way over New York
+        subprocess.run([CHROME, "--headless=new", "--use-mock-keychain", "--user-data-dir=" + os.path.join(tmp, "profile"), "--allow-file-access-from-files", "--hide-scrollbars",
+                        "--force-prefers-reduced-motion", "--force-device-scale-factor=2", "--window-size=1440,900", "--virtual-time-budget=6000",
+                        "--screenshot=" + os.path.join(OUT, "fullscreen.png"), "file://" + quote(page)], check=True, capture_output=True, env=dict(os.environ, TZ="America/New_York"))
+    print("wrote docs/art/fullscreen.png (%d KB)" % (os.path.getsize(os.path.join(OUT, "fullscreen.png")) // 1024))
+
+
+PICTURES = {"hero": hero, "skies": skies, "moons": moons, "lyrics": lyrics, "sings": sings, "fullscreen": fullscreen}
 
 if __name__ == "__main__":
     for wanted in sys.argv[1:] or PICTURES:

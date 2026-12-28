@@ -15,7 +15,7 @@ import check_selectors as cs  # noqa: E402
 
 class SelectorTests(unittest.TestCase):
     def test_extract_classes_and_testids_but_not_ours(self):
-        self.assertEqual(cs.extract_selectors('.a-b:hover [data-testid="x-y"] .nateay-z{}'), {"a-b", "x-y"})
+        self.assertEqual(cs.extract_selectors('.a-b:hover [data-testid="x-y"] .nateay-z [data-encore-id="tag"]{}'), {"a-b", "x-y", "tag"})
 
     def test_extract_ignores_comments_urls_strings_and_numbers(self):
         css = ('/* .not-me */ .real{background:url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\'/>");'

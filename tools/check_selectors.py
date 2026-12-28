@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks that every Spotify class and data-testid the theme styles still exists in Spotify's own files.
+"""Checks that every Spotify class, data-testid and data-encore-id the theme styles still exists in Spotify's own files.
 
     python3 tools/check_selectors.py [xpui path]
 
@@ -18,9 +18,9 @@ APPS = "/Applications/Spotify.app/Contents/Resources/Apps"
 
 
 def extract_selectors(css):
-    """Every class name and data-testid value in `css` (a [class*=...] part as "*part"), except nateay- classes."""
+    """Every class name, data-testid and data-encore-id value in `css` (a [class*=...] part as "*part"), except nateay- classes."""
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    found = set(re.findall(r"\[data-testid\s*[~|^$*]?=\s*[\"']?([^\"'\]\s]+)", css))
+    found = set(re.findall(r"\[data-(?:testid|encore-id)\s*[~|^$*]?=\s*[\"']?([^\"'\]\s]+)", css))
     # [class*="..."] matches part of a class name (Spotify's design-system classes carry a build number): "*part".
     found |= {"*" + v for v in re.findall(r"\[class\s*[*^$]=\s*[\"']?([^\"'\]\s]+)", css)}
     css = re.sub(r"url\((?:\"[^\"]*\"|'[^']*'|[^)]*)\)", "", css)

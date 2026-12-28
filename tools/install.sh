@@ -73,7 +73,7 @@ themes="$(dirname "$("$DEST/spicetify" -c)")/Themes"
 mkdir -p "$themes"
 [ -L "$themes/Afterhours" ] && rm "$themes/Afterhours"
 mkdir -p "$themes/Afterhours"
-[ -f "$PROJECT/theme/user.css" ] || python3 "$PROJECT/tools/build.py" > /dev/null
+python3 "$PROJECT/tools/build.py" > /dev/null
 cp "$PROJECT/theme/color.ini" "$PROJECT/theme/user.css" "$PROJECT/theme/theme.js" "$themes/Afterhours/"
 echo "Copied the theme into $themes/Afterhours"
 

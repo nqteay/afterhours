@@ -1,0 +1,5 @@
+/* More dials, to change like those in 00-dials.css. That file stays exactly as it is from version to version, or `git pull` would stop for
+   everybody who has changed a number in it. */
+:root {
+  --nateay-lead: 0;          /* the lyrics go by the sound as you hear it, headphones' delay and all. If they still feel off: 100 = 0.1 seconds earlier, -100 = later */
+}

@@ -304,7 +304,7 @@ img[src*="lens-flare"] {
 }
 
 /* The filters above a playlist's songs (Liked Songs has them): lined up with the songs, with some air below. */
-[data-testid="playlist-page"] .search-searchCategory-contentArea:has([class*="legacy-chip"]) {
+[data-testid="playlist-page"] .search-searchCategory-contentArea:has([data-encore-id="chip"]) {
   margin: 0 0 12px !important;
 }
 

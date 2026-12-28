@@ -39,6 +39,9 @@ check "a willing macOS is asked once" '[ "$(tries)" = 1 ]'
 install
 check "running it twice is fine" '[ "$code" = 0 ] && [ "$(tries)" = 2 ]'
 
+echo "old" > "$root/theme/user.css"; fresh 0; install
+check "after an update it installs a new build, not the old one" '[ "$code" = 0 ] && grep -q "Nateay LED" "$H/.config/spicetify/Themes/Afterhours/user.css"'
+
 fresh 3; install
 check "a macOS that refuses at first is asked again" '[ "$code" = 0 ] && [ "$(tries)" = 4 ] && printf "%s" "$out" | grep -q "Installed the update helper"'
 check "and its first refusals aren't shown" '! printf "%s" "$out" | grep -q "Bootstrap failed"'

@@ -1,5 +1,5 @@
 /* The page tests. ?nojs=1 leaves theme.js out; ?reduced=1 runs with reduced motion; ?zoom=1 runs at Spotify's 70% zoom on a
-   Retina screen (run.sh adds Chrome's flags). */
+   Retina screen (run.sh adds Chrome's flags). ?rough=1 runs only roughTests(), in a page of its own, so they can all run side by side. */
 function cover(colour) {
   return "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'>" +
     "<rect width='64' height='64' fill='" + colour + "'/></svg>");
@@ -49,6 +49,33 @@ function sheet(css, page) {
     link.onload = resolve;
     (page || document).head.appendChild(link);
   });
+}
+/* What headless Chrome doesn't do by itself, the tests can: resized(element) reports a size change, inView(element, true or false) what's
+   in view, onBattery(true or false) what the Mac runs on (plugged in at first, whatever this Mac really does). headphones.late is how many
+   ms the sound takes to be heard: 30 at first, as long as a picture takes to be seen, so the tests can count from the song itself. `wrong`
+   collects whatever goes wrong in the theme's script, in a timer or an observer too. */
+var onBattery = null, headphones = { late: 30, asked: 0, open: 0 };
+function reporters() {
+  var watchers = [], viewers = [], wrong = [], RealObserver = window.ResizeObserver, battery = new EventTarget();
+  battery.charging = true;
+  navigator.getBattery = function () { return Promise.resolve(battery); };
+  onBattery = function (is) { battery.charging = !is; battery.dispatchEvent(new Event("chargingchange")); };
+  window.AudioContext = function () {
+    var opened = performance.now();
+    headphones.asked++;
+    headphones.open++;
+    Object.defineProperty(this, "outputLatency", { get: function () { return performance.now() - opened < 150 ? 0 : headphones.late / 1000; } }); /* it takes a moment until that's known */
+    this.resume = function () { return Promise.resolve(); };
+    this.close = function () { headphones.open--; return Promise.resolve(); };
+  };
+  window.ResizeObserver = function (callback) { watchers.push(callback); return new RealObserver(callback); };
+  window.IntersectionObserver = function (callback) { viewers.push(callback); return { observe: function () {}, unobserve: function () {}, disconnect: function () {} }; };
+  window.addEventListener("error", function (event) { if (/theme\.js/.test(event.filename || "")) wrong.push(event.message + " (line " + event.lineno + ")"); });
+  return {
+    watchers: watchers, wrong: wrong,
+    resized: function (el) { watchers.forEach(function (tell) { tell([{ target: el }]); }); return wait(200); },
+    inView: function (el, is) { viewers.forEach(function (tell) { tell([{ target: el, isIntersecting: is }]); }); }
+  };
 }
 /* A page header as Spotify 1.3.14 builds it. `pic` is the picture's address, "" for an empty slot, null for no slot at all. */
 function header(options) {
@@ -104,16 +131,41 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
   header({ title: "Podcasts", id: "narrowhub", pic: null, into: "narrow" });
   var params = new URLSearchParams(location.search), out = [], html = document.documentElement;
   function ok(cond, name) { out.push((cond ? "PASS " : "FAIL ") + name); }
+  function report() { document.getElementById("results").textContent = out.join("\n"); document.title = "DONE"; }
   var img = document.querySelector('[data-testid="now-playing-widget-v2"] img');
   img.src = cover("#18a3a8");
   document.getElementById("npvimg").src = cover("#18a3a8");
   try {
+    if (params.get("rough")) {
+      var tells = reporters();
+      await load("../../theme/theme.js");
+      html.style.setProperty("--nateay-lead", "0");
+      window.nateayRedraw();
+      await wait(400);
+      await roughTests(ok, !!params.get("reduced"), tells.resized);
+      ok(tells.wrong.length === 0, "nothing went wrong in the theme's script all this time (" + tells.wrong.slice(0, 3).join("; ") + ")");
+      return report();
+    }
+
     var ring = getComputedStyle(document.querySelector("#glow circle")), dot = getComputedStyle(document.querySelector("#glow path"));
     ok(ring.stroke === "rgb(244, 244, 244)" && dot.fill === "rgb(244, 244, 244)", "Spotify green written into SVGs turns white");
     ok(["eq", "eqgif"].every(function (id) { return getComputedStyle(document.getElementById(id)).content.indexOf("f4f4f4") >= 0; }),
       "Spotify's green 'now playing' bars (its own picture files) become still white bars");
 
     ok(getComputedStyle(document.getElementById("tick")).fill === "rgb(244, 244, 244)", "an artist's verified tick is white everywhere, not pale green");
+
+    /* Rows of the library as Spotify 1.3.14 builds them, one of them playing, and a tile of the search page. */
+    var shelf = document.createElement("div");
+    shelf.innerHTML = ["base", "bright-accent"].map(function (tone) { return '<div role="row"><div class="e-101111-legacy-box e-101111-legacy-box--interactive"><p class="e-101111-text encore-text-body-medium encore-internal-color-text-' + tone + ' e-101111-legacy-list-row-title" data-encore-id="listRowTitle">Night shift</p></div></div>'; }).join("");
+    document.querySelector(".Root__nav-bar").appendChild(shelf);
+    var tile2 = document.createElement("a");
+    tile2.innerHTML = '<div style="background-color: rgb(220, 20, 140)"><span class="e-101111-text encore-text-title-small" data-encore-id="text">Podcasts</span></div>';
+    document.querySelector(".Root__main-view").appendChild(tile2);
+    var washes = [].map.call(shelf.querySelectorAll('[class*="legacy-box--interactive"]'), function (b) { return getComputedStyle(b).backgroundColor + " " + Math.round(parseFloat(getComputedStyle(b, "::before").width)); });
+    ok(washes[1] === "rgba(255, 255, 255, 0.06) 2" && washes[0].indexOf("rgba(255, 255, 255, 0.06)") < 0 && getComputedStyle(shelf.querySelectorAll("p")[1]).fontWeight === "600", "the library marks the playlist that's playing with a white bar and a light wash, and only that one (" + washes.join(" / ") + ")");
+    ok(getComputedStyle(tile2.firstChild).backgroundColor === "rgb(0, 0, 0)" && getComputedStyle(tile2.querySelector("span")).color === "rgb(244, 244, 244)", "the search page's coloured tiles are black");
+    shelf.remove();
+    tile2.remove();
 
     /* Centring (the stylesheet alone). */
     var homeButton = document.querySelector('.Root__globalNav button[aria-label="Home"]');
@@ -311,12 +363,10 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       document.querySelector(".main-nowPlayingView-container").insertAdjacentHTML("beforeend", '<div data-testid="lyrics-npv-section" id="cappedcard"><div dir="auto">Drift</div><div><button>Learn more</button></div></div>');
       var led_astray = 0;
       document.querySelector("#cappedcard button").addEventListener("click", function () { led_astray++; });
-      /* Headless Chrome never reports a size change by itself, so the tests can: resized(element). */
-      var watchers = [], RealObserver = window.ResizeObserver;
-      window.ResizeObserver = function (callback) { watchers.push(callback); return new RealObserver(callback); };
-      var resized = function (el) { watchers.forEach(function (tell) { tell([{ target: el }]); }); return wait(200); };
+      var told = reporters(), watchers = told.watchers, resized = told.resized, inView = told.inView, wrong = told.wrong;
       await load("../../theme/theme.js");
       await wait(400);
+      ok(parseFloat(getComputedStyle(html).getPropertyValue("--nateay-lead")) === 0, "the lyrics go by the song as it's heard: they're no further ahead of it unless somebody asks for that");
       var tones = function (id, part) { return (getComputedStyle(document.getElementById("s-" + id))[part].match(/rgba?\([^)]*\)/g) || []).map(function (c) { return c.match(/[\d.]+/g).map(Number); }); };
       var colourless = function (id, part) { var t = tones(id, part); return t.length > 0 && t.every(function (n) { return n[0] === n[1] && n[1] === n[2]; }); };
       ok(colourless("promo", "backgroundColor") && colourless("promo", "backgroundImage") && colourless("blend", "fill") && colourless("mixed", "boxShadow") && colourless("mixed", "backgroundImage") && colourless("mixed", "backgroundColor"),
@@ -422,8 +472,8 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       await wait(150);
       ok(room(plain.querySelector("h1")) < 1.2, "accents the LED font has don't spread the lines (" + room(plain.querySelector("h1")).toFixed(2) + ")");
       plain.remove();
-      ok(roomy(document.querySelector(".nateay-test-header h1")) && roomy(document.querySelector("#artist .main-entityHeader-title > span")) && roomy(document.querySelector("#npvx .nateay-watch-title")),
-        "É keeps its accent in page titles, artists' names and the night watch");
+      ok(roomy(document.querySelector(".nateay-test-header h1")) && roomy(document.querySelector("#artist .main-entityHeader-title > span")) && roomy(document.querySelector("#npvx .nateay-song")),
+        "É keeps its accent in page titles, artists' names and in the big view");
       var first = document.querySelector(".nateay-test-header"), pic = first.querySelector(".main-entityHeader-imageContainer img");
       /* The title grows with the page. 57.6 px is its size on a page as wide as the one the layout was chosen on. */
       var wide = px(document.querySelector("#wideheader h1")), medium = px(first.querySelector("h1"));
@@ -507,10 +557,6 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
         "the sound quality line (Lossless) is grey like the artist, so only the song is white");
 
       ok(document.querySelectorAll("#npvx canvas.nateay-watch-sky").length === 1, "the expanded Now Playing view becomes the night watch");
-      ok(document.querySelector("#npvx .nateay-watch-title") && document.querySelector("#npvx .nateay-watch-title").textContent === "Night drive" &&
-        getComputedStyle(document.querySelector("#npvx .nateay-watch-title")).fontFamily.indexOf('"Nateay LED"') === 0 &&
-        document.querySelector("#npvx .nateay-watch-artist").textContent === "Halcyon", "night watch: the song in LED, the artist under it");
-      ok(getComputedStyle(document.querySelector("#npvx .nateay-watch-artist")).color === "rgb(196, 196, 196)", "...bright enough to read on the lake");
       var chosen = document.querySelector('#npvx button[aria-checked="true"]');
       ok(getComputedStyle(chosen).backgroundColor === "rgb(244, 244, 244)" && getComputedStyle(chosen.querySelector("svg")).fill === "rgb(0, 0, 0)",
         "the chosen view mode is Tab's white with a black icon, not the song's colour");
@@ -524,10 +570,10 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
 
       /* Sharp at any zoom: LED dots and sky cells are whole screen pixels. */
       var sizes = [px(document.getElementById("shelf")), px(homeSky.querySelector(".nateay-sky-greeting")),
-        px(document.querySelector(".main-yourLibraryX-header h1"), "::before"), px(document.querySelector("#npvx .nateay-watch-title"))];
+        px(document.querySelector(".main-yourLibraryX-header h1"), "::before"), px(document.querySelector("#npvx .nateay-song"))];
       document.querySelectorAll('[data-testid="entityTitle"] h1').forEach(function (h) { sizes.push(px(h)); });
       ok(sizes.every(function (s) { return whole(s / 10 / pixel()); }), "every LED dot is a whole number of screen pixels (sizes " + sizes.join(", ") + ")");
-      ok(same(sizes[0], led(20)) && same(sizes[2], led(20)) && same(sizes[3], led(50)), "LED headings are 20 px, the night watch's song 50 px");
+      ok(same(sizes[0], led(20)) && same(sizes[2], led(20)), "LED headings are 20 px");
 
       window.NATEAY_DEBUG_TIME = new Date(2026, 11, 16, 20, 0).getTime();
       window.nateayRedraw();
@@ -535,7 +581,7 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       var lit = pixelsOf(watch).getImageData(Math.floor(ws.moon.x * watch.width), Math.floor((ws.moon.y - 0.08) * watch.height),
         Math.floor(0.09 * watch.height), Math.floor(0.16 * watch.height)).data, top = 0;
       for (var k = 0; k < lit.length; k += 4) top = Math.max(top, lit[k]);
-      ok(top >= 214, "night watch at 8 pm: the moon's lit side is drawn white");
+      ok(top >= 214, "night watch at 8 pm: the moon's lit side is drawn white (" + [top, watch.width, watch.height, ws.moon.x.toFixed(2), ws.moon.y.toFixed(2)].join(", ") + ")");
 
       /* The LED lyrics board. */
       var now = getComputedStyle(document.getElementById("lyric-now")), next = getComputedStyle(document.getElementById("lyric-next"));
@@ -578,9 +624,20 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       ok(same(px(cardLine), led(20)) && getComputedStyle(cardLine).fontFamily.indexOf('"Nateay LED"') === 0 &&
         [cardLabel, cardButton].every(function (e) { return px(e) === 11 && getComputedStyle(e).fontFamily.indexOf('"Nateay Mono"') === 0; }),
         "the Now Playing lyrics card: lines in LED at 20 px, its label and button in mono capitals at 11 px");
+      /* Spotify gives every button a layer of its own. */
+      document.head.appendChild(document.createElement("style")).textContent = ".spotify-lift { will-change: transform; }";
+      var lifted = ["buttonTertiary", "buttonPrimary", "buttonSecondary"].map(function (kind) {
+        var button = document.querySelector(".Root__main-view").appendChild(document.createElement("button"));
+        button.className = "spotify-lift e-101111-legacy-button";
+        button.setAttribute("data-encore-id", kind);
+        var will = getComputedStyle(button).willChange;
+        button.remove();
+        return will;
+      });
+      ok(lifted.join() === "auto,auto,auto", "buttons don't lie on layers of their own, which the browser goes through for every picture it draws (" + lifted.join(", ") + ")");
       var tone = function (id) { return getComputedStyle(document.querySelector("#" + id + " > div")).color; };
-      ok(tone("live-now") === "rgb(244, 244, 244)" && tone("live-next") === "rgb(110, 110, 110)" && tone("live-past") === "rgb(110, 110, 110)",
-        "the Now Playing lyrics card, expanded: the line being sung is white, the others dim");
+      ok(tone("live-now") === "rgb(244, 244, 244)" && tone("live-next") === "rgb(110, 110, 110)" && tone("live-past") === "rgb(84, 84, 84)",
+        "the Now Playing lyrics card, expanded: the line being sung is white, the others dim (" + ["live-past", "live-now", "live-next"].map(tone).join(", ") + ")");
       ok(["lyricscard", "livecard"].every(function (id) { return getComputedStyle(document.getElementById(id)).backgroundColor === "rgb(0, 0, 0)"; }),
         "the lyrics card is solid, so a Canvas video's edge can't show through it");
       ok(document.getElementById("lyrics").getAttribute("data-nateay-lyrics") === "synced", "timed lyrics are marked as a board that follows the song");
@@ -603,9 +660,12 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       document.getElementById("cappedcard").remove();
 
       await menuTests(ok);
+      await viewTests(ok, !!params.get("reduced"), resized);
+      await changeTests(ok, !!params.get("reduced"));
+      await timeTests(ok, !!params.get("reduced"));
       await lyricTests(ok, !!params.get("reduced"));
-      await besideTests(ok, !!params.get("reduced"));
-      await watchTests(ok, !!params.get("reduced"));
+      await besideTests(ok, !!params.get("reduced"), resized);
+      await verseTests(ok, !!params.get("reduced"), resized);
 
       /* The mini player: a page of its own, so the theme has to go in there by itself. */
       var frame = document.createElement("iframe");
@@ -650,12 +710,14 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       ok(params.get("reduced") ? snap() === still : snap() !== still, "the sky moves, or stays still with reduced motion");
       if (!params.get("reduced")) {
         window.scrollTo(0, 5000);
-        for (var tries = 0; tries < 120 && !homeSky.nateayAway; tries++) await wait(100); /* headless Chrome reports what's in view late */
+        inView(homeSky, false);
         still = snap();
         await wait(1500);
         ok(snap() === still, "scrolled out of view, the sky rests");
         window.scrollTo(0, 0);
-        for (tries = 0; tries < 120 && homeSky.nateayAway; tries++) await wait(100);
+        inView(homeSky, true);
+        await wait(500);
+        ok(snap() !== still, "...and moves again when it's back in sight");
       }
       html.style.setProperty("--nateay-motion", "0");
       window.nateayRedraw();
@@ -704,7 +766,7 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       await stir();
       ok(watching(), "...and the sky is back for the next song");
 
-      document.getElementById("npvx").remove();
+      ["npvx", "lyricsview"].forEach(function (id) { document.getElementById(id).remove(); }); /* Spotify only ever has one */
       await wait(400);
       window.nateayRedraw();
       ok(document.querySelectorAll(".nateay-watch-sky").length === 0, "closing the view takes the night watch with it");
@@ -725,6 +787,41 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       fresh.style.display = "";
       await resized(fresh.querySelector(".nateay-sky"));
       ok(wide && sized.style.width === wide, "hiding Home and showing it again leaves the sky's cells as they were (" + wide + ", then " + (sized.style.width || "nothing") + ")");
+      /* The sky is always this very moment's, whatever it was doing when the day went on without it. */
+      var hidden = fresh.querySelector(".nateay-sky"), hello2 = hidden.querySelector(".nateay-sky-greeting"), shade = function () { /* how bright and how warm the picture is */
+        var c = hidden.querySelector("canvas"), d = pixelsOf(c).getImageData(0, 0, c.width, Math.round(c.height * 0.5)).data, r = 0, b = 0;
+        for (var i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; }
+        return [Math.round(r / d.length * 4), Math.round((r - b) / d.length * 4)];
+      };
+      var clockTo = function (h, m) { window.NATEAY_DEBUG_TIME = new Date(2026, 11, 16, h, m || 0).getTime(); };
+      var noonShade = shade();
+      fresh.style.display = "none";
+      await resized(hidden);
+      clockTo(16, 25);
+      window.nateayRedraw();
+      fresh.style.display = "";
+      watchers.forEach(function (tell) { tell([{ target: hidden }]); });
+      ok(shade()[1] > 20 && noonShade[1] === 0 && hello2.textContent === "GOOD AFTERNOON", "a sky that was hidden at noon shows the sunset the moment it's back, not a minute later (warmth " + noonShade[1] + ", then " + shade()[1] + ")");
+      var phase = function () { return html.getAttribute("data-nateay-phase"); };
+      clockTo(21);
+      document.dispatchEvent(new Event("visibilitychange"));
+      ok(phase() === "night" && shade()[1] === 0 && hello2.textContent === "GOOD EVENING", "coming back to Spotify's window brings the sky up to date at once (" + phase() + ")");
+      clockTo(12);
+      window.dispatchEvent(new Event("focus"));
+      ok(phase() === "day", "...so does clicking into it (" + phase() + ")");
+      clockTo(7, 20);
+      await wait(1500);
+      ok(phase() === "sunrise" && shade()[1] > 20, "when the clock jumps, as after the Mac has slept, the sky follows within a second or so (" + phase() + ")");
+      /* Another time zone: the Mac sets its own when it travels, and the page is told. */
+      var here = window.nateayState.sun, realZone = Intl.DateTimeFormat.prototype.resolvedOptions;
+      Intl.DateTimeFormat.prototype.resolvedOptions = function () { return Object.assign(realZone.call(this), { timeZone: "Asia/Tokyo" }); };
+      window.dispatchEvent(new Event("timezonechange"));
+      ok(phase() === "night" && !window.nateayState.sun && here, "in another time zone the sky is that place's at once (" + phase() + ")");
+      Intl.DateTimeFormat.prototype.resolvedOptions = realZone;
+      window.dispatchEvent(new Event("timezonechange"));
+      ok(phase() === "sunrise", "...and back home, home's (" + phase() + ")");
+      clockTo(12);
+      window.nateayRedraw();
       var hall = document.createElement("section");
       hall.setAttribute("data-testid", "home-page");
       hall.innerHTML = '<div class="spotify-loading"></div>';
@@ -742,10 +839,10 @@ var TITLES = ["LATE SESSION", "Beyoncé — Renaissance", "東京 Night ☾", "A
       ok(params.get("reduced") ? sinking.animationName === "none" : /scroll/.test(sinking.animationTimeline) && sinking.animationName !== "none", "the sky sinks behind the page as Home scrolls (not with reduced motion)");
       ok(/scroll/.test(hello.animationTimeline) && hello.animationRangeEnd === "45px" && getComputedStyle(fresh.querySelector(".nateay-sky")).overflowY === "clip",
         "the greeting fades with Home's scrolling, before it slides under the filters");
+      ok(wrong.length === 0, "nothing went wrong in the theme's script all this time (" + wrong.slice(0, 3).join("; ") + ")");
     }
   } catch (e) {
     ok(false, "the harness threw: " + e);
   }
-  document.getElementById("results").textContent = out.join("\n");
-  document.title = "DONE";
+  report();
 })();

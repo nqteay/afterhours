@@ -1,5 +1,6 @@
 """tools/build.py: turns src/ into the theme folder Spicetify reads."""
 import base64
+import hashlib
 import os
 import re
 import shutil
@@ -66,6 +67,34 @@ class BuildTests(unittest.TestCase):
             for green in ("1db954", "1ed760", "3be477"):
                 self.assertNotIn(green, text.lower())
 
+    def test_no_rule_starts_with_any_element_that_has(self):
+        """`:has(> .x) > y` with nothing in front of it makes the browser go through a big part of the page at every small change
+        anywhere in it, also while there's no .x at all: 1,100 of Spotify's 6,600 elements, 8 ms each time."""
+        for name in sorted(os.listdir(os.path.join(ROOT, "src", "css"))):
+            css = re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, "src", "css", name), encoding="utf-8").read(), flags=re.S)
+            for selectors in re.findall(r"(?:^|[{};])([^{};]*:has\([^{};]*)\{", css):
+                plain, depth = "", 0  # the selectors without what's in brackets: ":has() > [style]::before"
+                for letter in selectors:
+                    depth -= letter == ")"
+                    plain += letter if depth == 0 else ""
+                    depth += letter == "("
+                for selector in plain.split(","):
+                    self.assertNotRegex(selector.strip(), r"^\*?(:not\(\))*:has\(\)", name)
+
+    def test_nothing_vague_is_looked_for_inside_an_element(self):
+        """A part of a class name or of a style inside :has() has to be looked for again at every change of any class or style: in a
+        song list each changed row cost 1,600 elements and 10 ms that way, instead of 820 and 5. Whole names are cheap."""
+        for name in sorted(os.listdir(os.path.join(ROOT, "src", "css"))):
+            css = re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, "src", "css", name), encoding="utf-8").read(), flags=re.S)
+            for inside in re.findall(r":has\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)", css):
+                self.assertNotRegex(inside, r"\[(class|style)[*^$~|]?=", name)
+
+    def test_the_panels_blur_nothing(self):
+        """There's only black behind the panels. A blur there was worked out again at every step of the progress bar: 15 to 30% of a
+        processor core for as long as music played."""
+        with open(os.path.join(ROOT, "src", "css", "20-backdrop.css"), encoding="utf-8") as f:
+            self.assertNotIn("backdrop-filter", re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S))
+
     def test_theme_js_shape(self):
         self.assertTrue(self.js.startswith("(function(){"))
         self.assertNotIn("GLYPHS", self.js)  # the letters are in the font; the script draws none
@@ -77,6 +106,13 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(self.ini, f.read())
         self.assertIn("[night]", self.ini)
 
+    def test_the_dials_file_stays_as_it_is(self):
+        """`git pull` refuses to touch a file that somebody has changed, and this one is there to be changed. So it has to stay what it was
+        in version 1.1, to the byte. New dials go into 01-dials.css."""
+        with open(os.path.join(ROOT, "src", "css", "00-dials.css"), "rb") as f:
+            self.assertEqual(hashlib.sha256(f.read()).hexdigest(), "c320b6fcc883ba5bdc2270f9fa9dc98fd79c451fa4d691318a74c37f2f86d101")
+
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, ".git")), "not a git repository")
     def test_theme_dir_ignored(self):
         result = subprocess.run(["git", "check-ignore", "-q", "theme/user.css"], cwd=ROOT)
         self.assertEqual(result.returncode, 0)

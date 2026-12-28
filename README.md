@@ -28,19 +28,27 @@ It has the same phase as the one outside, and leans the way it does where you li
 
 <br>
 
+<p align="center"><img src="docs/art/fullscreen.png" width="100%" alt="Full screen: the song's cover floats over a dark lake, and beside it the name NIGHT DRIVE glows in LED letters, with MARA VALE above it. Behind them are snowy mountains, the Milky Way and a crescent moon, and the water mirrors all of it."></p>
+
+### Full screen
+
+Your song's cover floats over the lake, its name glows beside it, and the water mirrors them both. Pick Canvas and the song's video stands there instead; pick the artist and their photo takes the whole screen. When the song changes, all of it changes in one move. Leave it on the other monitor.
+
+<br>
+
+<p align="center"><img src="docs/art/sings.gif" width="100%" alt="The full-screen lyrics at sunset: a cover with a paper boat floats over a glittering lake in front of orange mountains. Beside it a line of lyrics lights up in LED letters. The next one waits under it, rises out of the water and takes its place, while the last one drifts off into the sky."></p>
+
+### Lyrics on the water
+
+Open the lyrics and they join the picture. The next line rises out of the lake, lights up as it's sung, and drifts off into the sky. The sun and the moon step back when a line passes in front of them, so it's always easy to read. Scroll, and the whole song is there, to read ahead or to jump to a line.
+
+<br>
+
 <p align="center"><img src="docs/art/lyrics.gif" width="100%" alt="An LED board with lines of lyrics. The letters light up white as they're sung, the lines around them step back, and three dots fill up during an instrumental part."></p>
 
 ### Lyrics in lights
 
-A real LED sign, unlit dots and all. Words light up as they're sung, the lines around them step back, and three dots count you through the instrumental parts. In the side panel, and full screen with the cover beside it.
-
-<br>
-
-<p align="center"><img src="docs/art/sings.gif" width="100%" alt="The full-screen lyrics at sunset: orange mountains and a glittering lake, and under them a black LED sign on which a line of lyrics lights up, with the next line waiting below it."></p>
-
-### Leave the mouse alone
-
-After a few seconds the full-screen lyrics make way for the sky, with just the line being sung on a sign under the lake. Touch the mouse and the whole board is back.
+The song's words on a real LED sign, unlit dots and all: in the side panel, and full screen when you scroll, with the cover beside them. It keeps time with what you hear, on wireless headphones too, which play everything a moment later. A line comes up with the singer and lights up as it goes, the lines around it step back, and three dots count you through the instrumental parts.
 
 <br>
 
@@ -52,11 +60,11 @@ Playlists and albums show all of their picture, in an even frame, with a glow of
 
 ### And
 
-- **For the other monitor:** without lyrics, the full-screen view is the sky with your song in LED letters.
 - **Menus** have the icons Spotify leaves out, and shortcuts that look like little keys.
 - **The mini player** matches, and so do search, settings and dialogs.
 - **LED letters** for Europe's Latin, Greek and Cyrillic alphabets, sharp at any zoom: each dot is a whole number of screen pixels.
 - **Quiet:** no green, no upgrade buttons, no bell. The sky stops moving when you can't see it, and slows down on battery.
+- **Light:** with lyrics running beside a playlist it takes about a tenth of a watt. With the music paused and no sky in view, nothing at all.
 - **It fixes Home:** Spicetify sometimes makes Home say "Something went wrong" when Spotify opens. The theme notices and reloads it, once.
 
 <br>
@@ -120,7 +128,7 @@ If Spicetify is already on your Mac, the script stops without touching it.
 
 ## Make it yours
 
-Change a number at the top of `src/css/00-dials.css`, then build and apply again.
+Change a number in `src/css/00-dials.css` (the last one is in `01-dials.css`), then build and apply again.
 
 | Dial | What it does | Default |
 |---|---|---|
@@ -130,6 +138,7 @@ Change a number at the top of `src/css/00-dials.css`, then build and apply again
 | `--nateay-words` | lyrics light up word by word: 1 on, 0 the whole line at once | `1` |
 | `--nateay-stars` | still stars behind the top bar: 1 on, 0 off | `1` |
 | `--nateay-grey-covers` | grey covers that turn to colour when you point at them | `0` |
+| `--nateay-lead` | how many milliseconds earlier the lyrics come than what you hear (your headphones' delay is counted in already); `-100` is later | `0` |
 
 The sky takes your place from your time zone's main city. For somewhere exact, set `NATEAY_LOCATION` at the top of `src/js/sky.js`.
 
@@ -137,7 +146,7 @@ The sky takes your place from your time zone's main city. For somewhere exact, s
 
 ## Good to know
 
-- **Lyrics:** Spotify only says when each line starts, so the words in it light up at the song's own pace: close to the singer, not exact. Lyrics without timings are shown all lit, because nothing can follow those.
+- **Lyrics:** Spotify only says when each line starts, so inside a line the words light up at the pace singers mostly keep: close, not exact. Lyrics without timings are shown all lit, because nothing can follow those.
 - **Want to change it?** Ask first: [open an issue](https://github.com/nqteay/afterhours/issues). The dials above are yours to set.
 - **After a Spotify update,** run `spicetify backup apply` (the script's helper does it for you). If something looks off, `python3 tools/check_selectors.py` lists what moved.
 - **One theme at a time:** themes installed from the Marketplace would mix with this one.
@@ -149,10 +158,10 @@ The sky takes your place from your time zone's main city. For somewhere exact, s
 <summary><b>How it works</b></summary>
 <br>
 
-- `src/js/sky.js` works out where the sun and moon are: SunCalc's formulas for the sun, the main terms of Meeus for the moon. `src/js/scene.js` paints the picture in 14 greys and redraws only what moves. `src/js/lyrics.js` works out which letters are lit when. `src/js/runtime.js` puts it all on the page. None of it touches your account or sends anything anywhere. The one thing it loads is the playing song's cover in a larger size, from where Spotify gets it.
+- `src/js/sky.js` works out where the sun and moon are: SunCalc's formulas for the sun, the main terms of Meeus for the moon. `src/js/scene.js` paints the picture in 14 greys and redraws only what moves. `src/js/lyrics.js` works out which letters are lit when. `src/js/runtime.js` puts it all on the page. None of it touches your account or sends anything anywhere. To keep time with your headphones it asks the browser how much later they play; it can't hear anything. The one thing it loads is covers in larger sizes, the playing song's and the next one's, from where Spotify gets them.
 - `src/css/` is the look, in numbered files. The LED font is built from `src/led-glyphs.json` by `tools/ledfont.py`.
 - Text is set in SF Mono, copied from your own Mac when you build. It isn't in this repository, because it's Apple's.
-- The drawings above come from the same code (`tools/readme_art.py`). The two pictures of the app are the real app with made-up names and covers (`tools/dev/pictures.py`).
+- The drawings above come from the same code (`tools/readme_art.py`), and so does the full screen. The two pictures of the app are the real app with made-up names and covers (`tools/dev/pictures.py`).
 - `tests/run_all.sh` runs every test. It needs a Mac with Google Chrome.
 </details>
 

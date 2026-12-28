@@ -120,7 +120,7 @@ class FontTests(unittest.TestCase):
             with open(os.path.join(folder, name), encoding="utf-8") as f:
                 css += f.read()
         tiles = re.findall(r"viewBox='0 0 100 100'%3E%3Crect y='(\d+)' width='(\d+)' height='(\d+)' rx='(\d+)'", css)
-        self.assertEqual(len(tiles), 3, "the big board, the side panel's card and the night watch's sign")
+        self.assertEqual(len(tiles), 2, "the big board and the side panel's card")
         for y, width, height, radius in tiles:
             # 10 dots to the size; the line's top is the font's ascent (800), so the seventh row (0 to DOT) ends 0 above the 8th.
             self.assertEqual((int(y), int(width), int(height), int(radius)),

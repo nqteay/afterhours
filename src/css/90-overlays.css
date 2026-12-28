@@ -72,15 +72,15 @@ dialog.encore-light-theme {
 
 /* Search: Spotify's coloured category blocks (a link holding a painted block with its name) become black hairline
    tiles; each keeps its picture in colour. */
-a > div[style*="background-color"]:has(> [class*="text-title-small"]) {
+a > div[style*="background-color"]:has(> .encore-text-title-small) {
   background-color: #000000 !important;
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, .09);
   border-radius: 8px !important;
 }
-a:hover > div[style*="background-color"]:has(> [class*="text-title-small"]) {
+a:hover > div[style*="background-color"]:has(> .encore-text-title-small) {
   background-color: rgba(255, 255, 255, .05) !important;
 }
-a > div[style*="background-color"]:has(> [class*="text-title-small"]) span {
+a > div[style*="background-color"]:has(> .encore-text-title-small) span {
   color: #f4f4f4 !important;
 }
 

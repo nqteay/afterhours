@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draws the README's pictures into docs/art/.
 
-    python3 tools/readme_art.py                   all of them (a quarter of a minute)
-    python3 tools/readme_art.py hero moons        only these
+    python3 tools/readme_art.py                   all of them (about 20 seconds)
+    python3 tools/readme_art.py hero moons        only these (the pictures' names; buttons: the three buttons)
 
 The page is one night: every picture is the same lake a little later, a little further along the shore, from the sunset behind the name to GOOD MORNING.
 The skies, the water and every reflection are painted by the theme's own code (src/js, which macOS's JavaScriptCore runs), and the letters are its LED
@@ -31,17 +31,16 @@ GLYPHS = json.load(open(os.path.join(ROOT, "src", "led-glyphs.json"), encoding="
 LINE = "#262626"  # the theme's hairlines
 NIGHT = {"sun": None, "moon": {"x": .82, "y": .36, "phase": .17, "lean": .75}, "stars": 1, "lift": 0, "warmth": 0}      # a crescent, and the Milky Way
 MOONLESS = {"sun": None, "moon": None, "stars": 1, "lift": 0, "warmth": 0}
-DUSK = {"sun": {"x": .8, "y": .72}, "moon": None, "stars": .55, "lift": .1, "warmth": .55}
 
 
 # ---- the theme's own code ----
 
-def javascript(script, tz=None):
+def javascript(script):
     """Runs `script` after the theme's sky, scene and lyrics code, in macOS's own JavaScript; what its last expression says."""
     code = "".join(open(os.path.join(ROOT, "src", "js", n), encoding="utf-8").read() + "\n" for n in ("places.js", "sky.js", "scene.js", "lyrics.js"))
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "a.js"); open(path, "w", encoding="utf-8").write(code + script)
-        done = subprocess.run(["osascript", "-l", "JavaScript", path], capture_output=True, text=True, env=dict(os.environ, TZ=tz) if tz else None)
+        done = subprocess.run(["osascript", "-l", "JavaScript", path], capture_output=True, text=True)
     if done.returncode: raise RuntimeError(done.stderr[-600:])
     return done.stdout.rstrip("\n")
 
@@ -95,7 +94,7 @@ def save_svg(name, w, h, body, css="", defs="", title="", radius=14, rim=True):
 
 W, CELL, COLS = 1200, 2.5, 480
 
-WARM, WHITE = "#fff4e2", "#f4f4f4"
+WHITE = "#f4f4f4"
 
 TITLE, TITLE_TOP = 6, 56      # the small titles: dot pitch and distance from the top
 
@@ -150,13 +149,13 @@ def water_css(p, kind="w", beat=.24):
     n, high = len(p["water"]), p["rows"] - p["lake"]
     return ".%s{animation:%s %.2fs steps(%d,jump-none) infinite alternate}@keyframes %s{to{transform:translateY(-%dpx)}}" % (kind, kind, beat * n, n, kind, high * (n - 1)) if n > 1 else ""
 
-def stars_svg(p, top=0, veil=None):
-    """The stars in six layers, each breathing at its own pace; the arms of the bright ones nearly go. `veil(x, y)` says how much of one is left there."""
+def stars_svg(p, top=0):
+    """The stars in six layers, each breathing at its own pace; the arms of the bright ones nearly go."""
     out = ""; grey = lambda v: min(13, max(1, round(max(0, v) ** .92 * 13)))
     for layer in range(6):
         grid = {}
         for i, (x, y, v, arm) in enumerate(p["stars"]):
-            if (4 + i // 5 % 2 if arm else i % 4) == layer and y >= top: grid[x, y - top] = grey(v * (.6 if arm else 1) * (veil(x * CELL, (y - top) * CELL) if veil else 1))
+            if (4 + i // 5 % 2 if arm else i % 4) == layer and y >= top: grid[x, y - top] = grey(v * (.6 if arm else 1))
         if not grid: continue
         high = max(y for _, y in grid) + 1
         rows = [bytes(grid.get((x, y), 0) for x in range(COLS)) for y in range(high)]
@@ -337,7 +336,7 @@ def read_png(path):
         rows.append(now); before = now
     return [[tuple(row[i:i + 3]) for i in range(0, line, each)] for row in rows]
 
-def window(name, shot, text, state, words, shift, color, light):
+def window(name, shot, text, state, words, shift):
     """A photograph of the app floating over the lake, mirrored in it."""
     wide, high = 1040, 665; x, y = (W - wide) / 2, 142; unit = 440; rows = 406; lake = round(unit * .77); top = lake - int((y + high + 22) / CELL)
     path = os.path.join(SHOTS, shot); cells = (round(wide / CELL), round(high / CELL))
@@ -346,13 +345,13 @@ def window(name, shot, text, state, words, shift, color, light):
     p = paint(state, rows, unit, RIPPLES[:5], [{"x": int(x / CELL), "y": int(y / CELL) + top, "wide": cells[0], "high": cells[1], "rgb": [v for row in art for c in row for v in c]}], shift, state["stars"] > .9)
     frame = '<rect x="%g" y="%g" width="%g" height="%g" rx="13" ' % (x - .5, y - .5, wide + 1, high + 1)
     body = (sky_svg(p, top) + stars_svg(p, top) + water_svg(p, top) + '<rect x="%g" y="%g" width="%g" height="%g" rx="20" fill="#000" opacity=".5" filter="url(#soft)"/>' % (x - 6, y - 2, wide + 12, high + 14)
-            + '<g clip-path="url(#window)"><image href="%s" x="%g" y="%g" width="%g" height="%g" preserveAspectRatio="none"/></g>' % (uri(open(path, "rb").read()), x, y, wide, high) + frame + 'fill="none" stroke="#fff" stroke-opacity=".22"/>' + title(text, color))
+            + '<g clip-path="url(#window)"><image href="%s" x="%g" y="%g" width="%g" height="%g" preserveAspectRatio="none"/></g>' % (uri(open(path, "rb").read()), x, y, wide, high) + frame + 'fill="none" stroke="#fff" stroke-opacity=".22"/>' + title(text))
     save_svg(name + ".svg", W, (rows - top) * CELL, body, water_css(p) + STARS + CALM,
              '<clipPath id="window"><rect x="%g" y="%g" width="%g" height="%g" rx="12.5"/></clipPath><filter id="soft" x="-10%%" y="-10%%" width="120%%" height="125%%"><feGaussianBlur stdDeviation="16"/></filter>' % (x, y, wide, high), words)
 
-def app(): window("app", "app.png", "BLACK GLASS", dict(DUSK, sun={"x": .5, "y": .7}, lift=.2, warmth=.85, stars=.3), "The whole app in the theme.", 210, WHITE, "#ff9a5a")
+def app(): window("app", "app.png", "BLACK GLASS", {"sun": {"x": .5, "y": .7}, "moon": None, "stars": .3, "lift": .2, "warmth": .85}, "The whole app in the theme.", 210)
 
-def covers(): window("covers", "playlist.png", "WHOLE COVERS", dict(MOONLESS, stars=.95), "A playlist's page in the theme.", 1800, WHITE, "#ffffff")
+def covers(): window("covers", "playlist.png", "WHOLE COVERS", dict(MOONLESS, stars=.95), "A playlist's page in the theme.", 1800)
 
 BAND = 150      # the black band above a scene, for its title
 
@@ -503,7 +502,7 @@ def step_back(p, x, y, r, soft=95):
         rows.append(bytes(row))
     return pixels(uri(png(rows, [(0, 0, 0, 0)] + p["paints"])), left * CELL, top * CELL, (right - left) * CELL, (low - top) * CELL)
 
-def water_song():
+def water():
     """The lyrics in full screen, at the last red of dusk: beside the cover the song's name and the line that's sung, lighting up letter by letter. The next one waits under it, smaller, and grows into
     its place; the last one drifts off towards the sky, and one more rises out of the lake. When a long line passes in front of the sun, the sun steps back."""
     unit, rows, shift = SKY, 260, 640; lake = round(unit * .77); high, left, floor = 108, 29, (lake - 12) * CELL; top = floor - high * CELL; shore = lake * CELL
@@ -647,9 +646,11 @@ def buttons():
     for place, (name, text) in enumerate((("to-install", "INSTALL"), ("to-dials", "MAKE IT YOURS"), ("to-know", "GOOD TO KNOW"))): button(name, text, place)
 
 
-PICTURES = [hero, buttons, app, day, moons, fullscreen, water_song, sign, covers, small, install, dials, panel, know, morning]
+PICTURES = [hero, buttons, app, day, moons, fullscreen, water, sign, covers, small, install, dials, panel, know, morning]
 
 
 if __name__ == "__main__":
+    wanted, names = sys.argv[1:], [draw.__name__ for draw in PICTURES]
+    if set(wanted) - set(names): sys.exit("No such picture: %s. There are: %s" % (", ".join(n for n in wanted if n not in names), " ".join(names)))
     for draw in PICTURES:
-        if not sys.argv[1:] or draw.__name__ in sys.argv[1:]: draw()
+        if not wanted or draw.__name__ in wanted: draw()

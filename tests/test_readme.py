@@ -2,6 +2,8 @@
 import glob
 import os
 import re
+import subprocess
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -88,6 +90,17 @@ class PictureTests(unittest.TestCase):
         for path, size in sizes.items():
             self.assertLess(size, 1250 if path.endswith("hero.svg") else 520, path)
         self.assertLess(sum(sizes.values()), 6 * 1024)
+
+    def test_each_can_be_drawn_by_its_name(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import readme_art
+        names = {draw.__name__ for draw in readme_art.PICTURES}
+        drawn = {os.path.basename(path)[:-4] for path in PICTURES if path.startswith("docs/art/")}
+        self.assertEqual(names - {"buttons"}, {name for name in drawn if not name.startswith("to-")})
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "readme_art.py"), "mooon"], capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("mooon", done.stderr)
+        self.assertIn("moons", done.stderr)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ check() { if eval "$2"; then pass=$((pass + 1)); else echo "FAIL $1"; fails=$((f
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 H="$T/home"
+# On a copy of the project: installing builds the theme, and the page tests may be reading the real one right now.
+mkdir "$T/project" && cp -R "$root/src" "$root/tools" "$T/project/" && root="$T/project"
 fresh() { # $1: how many times macOS refuses the helper
   rm -rf "$H"
   mkdir -p "$H/.spicetify" "$H/.config/spicetify/CustomApps/marketplace" "$H/.config/spicetify/nateay" "$T/bin"

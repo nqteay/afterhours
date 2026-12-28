@@ -42,6 +42,13 @@ class PageTests(unittest.TestCase):
             told = dict(re.findall(r"<code>(--nateay-[a-z-]+)</code><br>.*?<td[^>]*><code>([-.\d]+)</code></td></tr>", read(page)))
             self.assertEqual(told, code, page)
 
+    def test_every_heading_has_words(self):
+        """GitHub lists a page's headings in a menu; one that's only a picture is an empty line there. Titles in pictures stand in paragraphs."""
+        for page in PAGES:
+            text = re.sub(r"```.*?```", "", read(page), flags=re.S)
+            for words in re.findall(r"<h[1-6][^>]*>(.*?)</h[1-6]>", text, re.S) + re.findall(r"^#{1,6} (.*)$", text, re.M):
+                self.assertTrue(re.sub(r"<[^>]*>|!\[[^\]]*\]\([^)]*\)", "", words).strip(), page + ": " + words[:80])
+
     def test_no_picture_is_left_over(self):
         said = "".join(read(page) for page in PAGES)
         for path in PICTURES:

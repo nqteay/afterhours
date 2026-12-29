@@ -4,7 +4,7 @@
     python3 tools/readme_art.py                   all of them (about 20 seconds)
     python3 tools/readme_art.py hero moons        only these (the pictures' names; buttons: the three buttons)
 
-The page is one night: every picture is the same lake a little later, a little further along the shore, from the sunset behind the name to GOOD MORNING.
+The page is one night: every picture is the same lake a little later, a little further along the shore, from the sunset behind the name to the first sun behind the peaks. It ends on the moon, which is a record.
 The skies, the water and every reflection are painted by the theme's own code (src/js, which macOS's JavaScriptCore runs), and the letters are its LED
 letters (src/led-glyphs.json). Everything is an SVG with tiny PNGs of the scene in it, one pixel a cell, which the browser enlarges without smoothing: sharp at
 every size, and light. What moves is plain CSS inside, and stands still for whoever has asked for less motion. The songs, the words and the covers are made up;
@@ -58,7 +58,7 @@ def png(rows, palette):
 
 
 def uri(data, kind="image/png"): return "data:%s;base64,%s" % (kind, base64.b64encode(data).decode())
-def pixels(address, x, y, w, h, more=""): return '<image href="%s" x="%g" y="%g" width="%g" height="%g" preserveAspectRatio="none" style="image-rendering:pixelated" %s/>' % (address, x, y, w, h, more)
+def pixels(address, x, y, w, h, more="", style=""): return '<image href="%s" x="%g" y="%g" width="%g" height="%g" preserveAspectRatio="none" style="image-rendering:pixelated%s" %s/>' % (address, x, y, w, h, style, more)
 
 
 def led_rows(text):
@@ -621,18 +621,43 @@ def know():
     """The sun is just behind the peaks, and the whole sky knows."""
     dawn_page("know", {"sun": {"x": .5, "y": .675}, "moon": None, "stars": 0, "lift": .25, "warmth": 1}, "GOOD TO KNOW", "Good to know", 1130, "#fffaf0", "#2a0c08", .55, quiet=.3, glint=.8, dark=.5)
 
-def morning():
-    """The end of the night: the sun comes up once, slowly, from orange to cream, and stays. Standing still it has risen."""
-    text, pitch, steps, first, seconds = "GOOD MORNING", 14, 9, 1.5, 16; x, y = middle(text, pitch), round(SKY * .77) * CELL - 7 * pitch - 28; low, high = round(SKY * .565), round(SKY * .445)
-    def rise(i): k = i / (steps - 1); return light({"sun": {"x": .5, "y": .565 - .12 * k}, "moon": None, "stars": 0, "lift": .29 + .09 * k, "warmth": .95 + .05 * k}, HERO_ROWS, SKY, RIPPLES if i == steps - 1 else RIPPLES[:4], [mask(text, x, y, pitch)], 1400, glint=1, quiet=(x / CELL, y / CELL, (W - x) / CELL, y / CELL + 7 * pitch / CELL, .6 - .35 * k))
-    with ThreadPool(6) as pool: moments = pool.map(rise, range(steps))
-    body = css = ""; step = seconds / (steps - 1)
-    for i, p in enumerate(moments):
-        body += '<g class="m%d">%s</g>' % (i, sky_svg(p) + water_svg(p, 0, "w%d" % i)); css += water_css(p, "w%d" % i)
-        if i: css += ".m%d{animation:rise %.2fs linear %.2fs backwards}" % (i, step, first + (i - 1) * step)
-    clip, sun = sun_svg(moments[0], W / 2, high * CELL, [("ember", (222, 98, 44)), ("amber", (246, 160, 80)), ("pale", (255, 240, 212))])
-    css += ".sy{animation:up %gs steps(%d) %gs backwards}@keyframes up{from{transform:translateY(%gpx)}to{transform:translateY(%gpx)}}.amber{animation:rise 5s linear 6s backwards}.pale{animation:rise 5.5s linear 11s backwards}@keyframes rise{from{opacity:0}}" % (seconds, low - high, first, low * CELL, high * CELL)
-    save_svg("morning.svg", W, HERO_ROWS * CELL, body + sun + letters(text, x, y, pitch, "#fffaf0", "#ff9a5a", .4), css + "@media (prefers-reduced-motion:reduce){*{animation:none!important}}", clip, title="Good morning.")
+def record():
+    """The end: a huge moon stands half out of black water, and at the second look it's a record. The light turns over its grooves, very slowly, and the lake mirrors it.
+    `n` moments, half a turn in all (then the two beams have changed places), and each fades into the next."""
+    r, top, deep, n, beat = 112, 34, 90, 24, 1.; shore = top + r; wide = 2 * (r + 16); turn = n * beat; sheet = json.loads(javascript("""
+var R = %d, deep = %d, wide = %d, n = %d, songs = [0.885, 0.74, 0.56, 0.43], out = [];
+function shade(u, v, turned) {
+  var d = Math.hypot(u, v), part = d / R; if (d > R + 0.6) return -1;
+  var c = Math.cos(2 * (Math.atan2(v, u) - turned)) - 1, beam = 0.75 * Math.exp(c * 0.75) + 0.25 * Math.exp(c * 6);
+  var groove = 0.17 * (0.2 + 0.8 * _sceneHash(Math.floor(d), 5));
+  songs.forEach(function (at) { groove = Math.max(groove, 0.255 * _sceneStep(1.5, 0.5, Math.abs(d - at * R))); });
+  if (part > 0.98) groove = 0; else if (part > 0.2 && part < 0.26) groove = 0.17;
+  var light = part < 0.2 ? 1.1 : (0.42 + 0.58 * beam) * (1.06 - 0.22 * _sceneStep(1.02, 0, v / R)) * (1 - groove) * (d < 0.2 * R + 1.2 ? 0.5 : 1);
+  return d < 2.2 ? 0 : light * _sceneStep(R + 0.6, R - 0.6, d);
+}
+function cell(v, x, y) { return String.fromCharCode(65 + (v < 0 ? 0 : v ? Math.floor(Math.min(13, Math.pow(v, 0.92) * 13 + SCENE_BAYER[(y & 7) * 8 + (x & 7)])) : 14)); }      // 0: nothing there, 14: the hole
+for (var k = 0; k < n; k++) {
+  var angle = Math.PI * (0.5 - k / n), go = 2 * Math.PI * k / n, sway = 0.9 * Math.sin(go), swim = 0.9 * Math.cos(go), x, y, line;
+  for (y = 0; y < R + 1; y++) { for (line = "", x = 0; x < wide; x++) line += cell(shade(x + 0.5 - wide / 2, R + 0.5 - y, angle), x, y); out.push(line); }
+  for (y = 0; y < deep; y++) { for (line = "", x = 0; x < wide; x++) {
+    var t = y / deep, slip = (_sceneNoise(x / 43 + swim * 0.3, y * 0.7 + sway) - 0.5) * (2.4 + 18 * t) + (_sceneNoise(x / 10 + 40, y * 1.2 + sway * 1.6) - 0.5) * (1.2 + 4.8 * t); slip *= Math.max(0, Math.min(1, (y - 2) / 8));
+    var v = shade(x + 0.5 - wide / 2 + slip, y + 0.5 + slip * 0.25, angle), open = 0.12 + 0.75 * t;
+    line += v < 0 ? "A" : cell(v * _sceneStep(open - 0.12, open + 0.12, _sceneNoise(x / 26 + 80 + swim * 0.4, y * 0.95 + sway)) * 0.62 * Math.pow(1 - t, 0.6), x, y); } out.push(line); }
+}
+JSON.stringify(out);""" % (r, deep, wide, n))); high = r + 1 + deep
+    bayer = lambda x, y: (lambda q: ((q & 1) << 5 | (y & 1) << 4 | (q & 2) << 2 | (y & 2) << 1 | (q & 4) >> 1 | (y & 4) >> 2) + .5)((x ^ y) & 7) / 64
+    air = [bytes(int(41 * max(0, 1 - max(0, math.hypot(x + .5 - COLS / 2, y + .5 - shore) - 100) / 110) ** 2.2 + bayer(x, y)) for x in range(COLS)) for y in range(shore)]      # its light in the air, down to the water
+    dice = random.Random(5); stars = []
+    while len(stars) < 14:
+        x, y = dice.randrange(12, COLS - 12), dice.randrange(8, shore - 24)
+        if (x < COLS / 2) == (len(stars) % 2 == 0) and math.hypot(x - COLS / 2, y - shore) > r + 46 and all(math.hypot(x - s[0], y - s[1]) > 30 for s in stars): stars.append((x, y, dice.choice([.3, .45, .6, .8]), 0))
+    greys = [(round(255 * i / 13),) * 3 for i in range(14)]; body = pixels(uri(png(air, [(i,) * 3 for i in range(42)])), 0, 0, W, shore * CELL) + stars_svg({"stars": stars, "paints": greys})
+    for k in range(n):
+        rows = [bytes(ord(c) - 65 for c in row) for row in sheet[k * high:(k + 1) * high]]
+        body += pixels(uri(png(rows, [(0, 0, 0, 0)] + greys[1:] + [(0, 0, 0)])), (COLS - wide) / 2 * CELL, (top - 1) * CELL, wide * CELL, high * CELL, *('class="%s" opacity="0"' % ("l" if k == n - 1 else "f"), ";animation-delay:%gs" % ((k - 1) * beat - turn)) if k else ())
+    gone = "opacity:0;visibility:hidden"; there = "opacity:1;visibility:visible"; come = "opacity:0;visibility:visible"
+    css = ".f{animation:f %gs linear infinite}.l{animation:l %gs linear infinite}" % (turn, turn) + frames("f", turn, [(0, come), (beat, there), (2 * beat, there), (2 * beat + .01, gone), (turn, gone)]) + frames("l", turn, [(0, come), (beat, there), (2 * beat, come), (2 * beat + .01, gone), (turn, gone)])
+    save_svg("record.svg", W, (shore + deep) * CELL, body, css + STARS + CALM, title="The moon, half risen over still water. It's a record.")
 
 def button(name, text, place):
     """One of three doors, equally wide, together as wide as the pictures. They stand side by side at 33.33% with nothing between them, so the gaps of 14 px are inside: right, both sides, left (`place` 0, 1, 2)."""
@@ -646,7 +671,7 @@ def buttons():
     for place, (name, text) in enumerate((("to-install", "INSTALL"), ("to-dials", "MAKE IT YOURS"), ("to-know", "GOOD TO KNOW"))): button(name, text, place)
 
 
-PICTURES = [hero, buttons, app, day, moons, fullscreen, water, sign, covers, small, install, dials, panel, know, morning]
+PICTURES = [hero, buttons, app, day, moons, fullscreen, water, sign, covers, small, install, dials, panel, know, record]
 
 
 if __name__ == "__main__":

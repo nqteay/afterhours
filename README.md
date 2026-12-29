@@ -171,7 +171,7 @@ The sky takes your place from your time zone's main city. For somewhere exact, s
 
 <br>
 
-<p align="center"><img src="docs/art/morning.svg" width="100%" alt="Good morning. The sun comes up over the mountains and the lake, and its light lies on the water."></p>
+<p align="center"><img src="docs/art/record.svg" width="100%" alt="A huge moon stands half out of a black lake, and at the second look it's a vinyl record, with fine grooves and a small white label. Its light turns slowly, and the water mirrors it."></p>
 
 <p align="center"><b>Afterhours by <a href="https://github.com/nqteay">Nateay</a>.</b> Use it and share it freely, with credit. Ask before you change it: <a href="LICENSE">the license</a>.</p>
 
